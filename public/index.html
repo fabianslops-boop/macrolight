@@ -235,7 +235,6 @@ html[data-grad="1"] #glow{display:block}
 .cam-fab{pointer-events:auto;width:50px;height:50px;align-self:center;border-radius:50%;border:0;background:var(--surface);color:var(--accent);display:grid;place-items:center;box-shadow:var(--shadow-float);transition:transform 140ms var(--ease)}
 .cam-fab svg{width:22px;height:22px}
 .cam-fab:active{transform:scale(.94)}
-.dock-wrap.no-add .cam-fab{display:none}
 
 /* ---------- segmented control ---------- */
 .seg{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);background:var(--sunk);border-radius:10px;padding:2px}
@@ -1033,7 +1032,6 @@ function showView(v,animate){
   state.view=v;try{localStorage.setItem("kalorienbuch-view",v)}catch(e){}
   ["today","history","me"].forEach(k=>{const el=$("view-"+k);el.hidden=k!==v;if(k===v&&animate){el.classList.remove("enter");void el.offsetWidth;el.classList.add("enter")}});
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===v)));
-  $("fab").hidden=v==="me";$("dockWrap").classList.toggle("no-add",v==="me");
   if(v==="history")renderHistory();if(v==="me")renderMe();
   window.scrollTo(0,0);
 }
