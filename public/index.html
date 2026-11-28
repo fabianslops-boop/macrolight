@@ -753,8 +753,35 @@ const day=(d,create)=>{if(!state.days[d]){const o=normDay(null);if(!create)retur
 function saveDay(date){const id="d-"+date;persist(id,()=>{const o=day(date);return{date,entries:o.entries,water:o.water,weight:o.weight}})}
 function saveSettings(){persist("settings",()=>JSON.parse(JSON.stringify(state.settings)))}
 
+// outside Claude the worker can do the estimate with the owner's API key (see src/worker.js)
+const CODE_KEY="macrolight-ai-code";
+const getCode=()=>{try{return localStorage.getItem(CODE_KEY)||""}catch(e){return ""}};
+const toBase64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
+async function shrink(file){
+  // a 1280 px JPEG is plenty for the estimate and keeps the upload and the token count small
+  try{const bmp=await createImageBitmap(file),k=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));if(b)return b}catch(e){}
+  return file;
+}
+const remoteSample={remote:true,async estimate(kind,text,photo){
+  const code=getCode();if(!code)throw{code:"no_code"};
+  const body={kind,text};
+  if(photo){const img=await shrink(photo);if(!["image/jpeg","image/png","image/webp","image/gif"].includes(img.type))throw{code:"image_rejected"};body.image={media_type:img.type,data:await toBase64(img)}}
+  let r;try{r=await fetch("/api/estimate",{method:"POST",headers:{"content-type":"application/json","x-access-code":code},body:JSON.stringify(body)})}catch(e){throw{code:"offline"}}
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw{code:j.error||"failed"};
+  return j;
+}};
+async function connectRemote(){
+  if(!/^https?:$/.test(location.protocol))return;
+  try{const r=await fetch("/api/status",{cache:"no-store"});if(!r.ok||!(await r.json()).enabled)return}catch(e){return}
+  sample=remoteSample;imageCaps={maxCount:1,maxInputBytes:30e6,mediaTypes:["image/jpeg","image/png","image/webp","image/heic","image/heif"]};applyImageCaps();
+  if(state.view==="me")renderMe();
+  if(!$("overlay").hidden&&sheet.view==="add")drawSheet();
+}
 async function connect(){
-  if(!window.claude||!window.claude.use)return;
+  if(!window.claude||!window.claude.use){await connectRemote();return}
   const use=n=>window.claude.use(n).catch(()=>null);
   const [d,u,s,dl]=await Promise.all([use("db"),use("user"),use("sample"),use("downloads")]);
   sample=s;downloads=dl;
@@ -985,6 +1012,8 @@ function renderMe(){
     '<div class="field-row"><span class="lab">Trinken zeigen</span><button class="switch" role="switch" data-show="water" aria-checked="'+S.show.water+'" aria-label="Trinken zeigen"></button></div>'+
   '</div></section>'+
 
+  (sample&&sample.remote?'<section class="p-sec"><span class="eyebrow">KI-Scanner</span><div class="group"><div class="field-row"><label for="aiCode">Zugangscode</label><input id="aiCode" type="password" autocomplete="off" style="width:150px" placeholder="'+(getCode()?"gespeichert":"eingeben")+'"></div></div>'+
+    '<p class="p-note">Fotos und Beschreibungen schätzt Claude Haiku über deinen eigenen API-Schlüssel, ein Scan kostet etwa 0,05 Cent. Der Code bleibt auf diesem Gerät.</p></section>':'')+
   '<section class="p-sec"><span class="eyebrow">Daten</span><div class="group">'+
     (downloads?'<button class="text-btn wide" id="exportCsv">Als CSV exportieren</button>':'')+
     '<button class="text-btn wide" id="resetLook" style="'+(downloads?'border-top:1px solid var(--line);':'')+'color:var(--ink)">Darstellung zurücksetzen</button>'+
@@ -1154,21 +1183,24 @@ async function runEstimate(){
   sheet.estBusy=true;sheet.estErr="";sheet.est=null;sheet.hint="";drawSheet();
   try{
     if(photo&&sheet.scanMode==="etikett"){
-      const r=await sample.json(LABEL_PROMPT+(text?"\n\nHinweis vom Nutzer: "+text:""),{images:[photo]});
+      const r=sample.remote?await sample.estimate("label",text,photo):await sample.json(LABEL_PROMPT+(text?"\n\nHinweis vom Nutzer: "+text:""),{images:[photo]});
       if(!r||r.lesbar===false||!(num(r.kcal_100)>0)){sheet.estErr="Die Werte waren nicht lesbar. Fotografiere die Tabelle gerade, scharf und ohne Spiegelung.";return}
       const pg=Math.round(num(r.portion_g))||100;
       sheet.food={name:String(r.name||"Gescanntes Produkt").slice(0,60),k:Math.round(num(r.kcal_100)),p:+num(r.protein_100).toFixed(1),c:+num(r.kohlenhydrate_100).toFixed(1),f:+num(r.fett_100).toFixed(1),pg,pl:String(r.portion_name||"Portion").slice(0,20)};
       sheet.grams=pg;sheet.view="amount";drawSheet();return;
     }
     const opts=photo?{images:[photo]}:{modelTier:"quick"};
-    const res=await sample.json(photo?PHOTO_PROMPT+(text?"\n\nZusatzinfo vom Nutzer: "+text:""):TEXT_PROMPT+text,opts);
+    const res=sample.remote?await sample.estimate(photo?"photo":"text",text,photo):await sample.json(photo?PHOTO_PROMPT+(text?"\n\nZusatzinfo vom Nutzer: "+text:""):TEXT_PROMPT+text,opts);
     if(photo&&res&&res.essen===false){sheet.estErr="Auf dem Foto ist kein Essen zu erkennen. Versuch es mit einem anderen Bild.";return}
     const items=(res&&Array.isArray(res.items)?res.items:[]).map(toItem).filter(x=>x.kcal>0);
     sheet.est=items;sheet.hint=res&&typeof res.hinweis==="string"?res.hinweis.slice(0,200):"";
     if(!items.length)sheet.estErr=photo?"Claude konnte auf dem Foto nichts schätzen. Versuch ein helleres Bild von schräg oben.":"Claude konnte daraus nichts schätzen. Beschreibe die Mahlzeit genauer.";
   }catch(e){
     const c=e&&e.code;
-    sheet.estErr=c==="rate_limited"?"Gerade zu viele Anfragen oder dein Nutzungslimit ist erreicht. Versuch es später erneut.":c==="not_granted"?"Claude ist für diese App nicht freigegeben.":c==="image_rejected"?"Dieses Bild geht nicht. Nimm ein JPEG- oder PNG-Foto.":c==="images_unavailable"?"Fotos gehen hier gerade nicht. Beschreib dein Essen stattdessen als Text.":c==="refused"?"Claude kann diese Anfrage nicht auswerten.":c==="session_expired"?"Bitte melde dich neu an und versuch es erneut.":"Schätzung fehlgeschlagen. Versuch es erneut.";
+    sheet.estErr=c==="rate_limited"?"Gerade zu viele Anfragen oder dein Nutzungslimit ist erreicht. Versuch es später erneut.":c==="not_granted"?"Claude ist für diese App nicht freigegeben.":c==="image_rejected"?"Dieses Bild geht nicht. Nimm ein JPEG- oder PNG-Foto.":c==="images_unavailable"?"Fotos gehen hier gerade nicht. Beschreib dein Essen stattdessen als Text.":c==="refused"?"Claude kann diese Anfrage nicht auswerten.":c==="session_expired"?"Bitte melde dich neu an und versuch es erneut.":
+      c==="no_code"?"Trag zuerst unter Profil → KI-Scanner deinen Zugangscode ein.":c==="bad_code"?"Der Zugangscode stimmt nicht. Prüf ihn unter Profil → KI-Scanner.":
+      c==="offline"?"Keine Verbindung. Versuch es mit Internet erneut.":c==="not_configured"?"Der KI-Scanner ist auf dem Server noch nicht eingerichtet.":
+      c==="bad_key"?"Der API-Schlüssel auf dem Server wird nicht akzeptiert.":"Schätzung fehlgeschlagen. Versuch es erneut.";
     if(c==="not_granted")sample=null;
     if(c==="images_unavailable"){imageCaps=null;applyImageCaps()}
   }finally{sheet.estBusy=false;if(!$("overlay").hidden&&sheet.view==="add")drawSheet()}
@@ -1226,6 +1258,7 @@ $("meBody").addEventListener("input",e=>{if(e.target.id==="customColor")KB.apply
 $("meBody").addEventListener("change",e=>{
   const t=e.target;
   if(t.id==="customColor"){setLook({accent:t.value});renderMe();return}
+  if(t.id==="aiCode"){const v=t.value.trim();t.value="";if(!v)return;try{localStorage.setItem(CODE_KEY,v)}catch(e){}t.placeholder="gespeichert";toast("Zugangscode gespeichert");return}
   if(t.dataset.goal){const k=t.dataset.goal,v=Math.round(num(t.value)),min=k==="goal"?800:k==="water"?250:0;
     if(!(v>=min)){t.value=state.settings[k];toast(k==="goal"?"Bitte mindestens 800 kcal eingeben":k==="water"?"Bitte mindestens 250 ml eingeben":"Bitte eine Zahl eingeben");return}
     state.settings[k]=v;saveSettings();renderToday()}

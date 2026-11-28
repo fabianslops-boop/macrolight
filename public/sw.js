@@ -1,5 +1,5 @@
 // Offline support: pages come from the network first, everything else from the cache first.
-const CACHE = "macrolight-v9";
+const CACHE = "macrolight-v10";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", e => {
@@ -14,7 +14,7 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET") return;
+  if (req.method !== "GET" || new URL(req.url).pathname.startsWith("/api/")) return;
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then(res => {
       const copy = res.clone();

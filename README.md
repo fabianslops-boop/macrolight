@@ -19,7 +19,18 @@ Warmes Papierweiß, Anthrazit, ein gedecktes Waldgrün als einziger Akzent. Das 
 
 ## Speicherung
 
-Auf der eigenen Domain speichert die App alles im Browser (`localStorage`), also nur auf dem jeweiligen Gerät. In der Claude-Version (Artifact) kommen Speicherung im Konto, die KI-Schätzung per Text und Foto und der CSV-Export dazu. Diese Funktionen blendet die Web-Version automatisch aus.
+Auf der eigenen Domain speichert die App alles im Browser (`localStorage`), also nur auf dem jeweiligen Gerät. In der Claude-Version (Artifact) kommen Speicherung im Konto und der CSV-Export dazu.
+
+## KI-Scanner (Foto und Text)
+
+In der Claude-Version schätzt Claude direkt. In der Web-Version übernimmt das der Worker unter `/api/estimate` mit Claude Haiku 5.5 und deinem eigenen Anthropic-API-Schlüssel (etwa 0,05 Cent pro Scan). Einrichten im Cloudflare-Dashboard unter Workers & Pages → macrolight → Settings → Variables and Secrets, beide als Typ **Secret**:
+
+| Name | Inhalt |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | dein API-Schlüssel von platform.claude.com |
+| `ACCESS_CODE` | ein selbst gewählter Code; in der App unter Profil → KI-Scanner eintragen |
+
+Ohne beide Secrets bleiben Kamera und KI in der Web-Version ausgeblendet. Lokal testen: dieselben Werte in eine Datei `.dev.vars` schreiben (wird nicht eingecheckt) und `npm run dev`.
 
 ## Aufbau
 
@@ -29,13 +40,14 @@ public/
   manifest.webmanifest   App-Name und Icons für den Home-Bildschirm
   sw.js                  Offline-Cache
   icons/                 App-Icons
-src/worker.js            reicht Anfragen an die Dateien in public/ weiter
+src/worker.js            /api/status und /api/estimate, sonst die Dateien aus public/
 wrangler.jsonc           Cloudflare-Konfiguration
 ```
 
 ## Veröffentlichen
 
 ```bash
+npm install
 npx wrangler login     # einmalig
 npx wrangler deploy
 ```
