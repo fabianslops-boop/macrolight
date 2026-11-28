@@ -232,6 +232,10 @@ html[data-grad="1"] #glow{display:block}
 .add-fab{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:var(--shadow-float);transition:transform 140ms var(--ease)}
 .add-fab svg{width:24px;height:24px}
 .add-fab:active{transform:scale(.94)}
+.cam-fab{pointer-events:auto;width:50px;height:50px;align-self:center;border-radius:50%;border:0;background:var(--surface);color:var(--accent);display:grid;place-items:center;box-shadow:var(--shadow-float);transition:transform 140ms var(--ease)}
+.cam-fab svg{width:22px;height:22px}
+.cam-fab:active{transform:scale(.94)}
+.dock-wrap.no-add .cam-fab{display:none}
 
 /* ---------- segmented control ---------- */
 .seg{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);background:var(--sunk);border-radius:10px;padding:2px}
@@ -458,6 +462,7 @@ html[data-style="glas"] .dock{background:var(--glass);-webkit-backdrop-filter:bl
 html[data-style="glas"] .tab[aria-selected="true"]{background:var(--glass-sunk);box-shadow:inset 0 1px 0 var(--glass-edge)}
 html[data-style="glas"] .add-fab{background:color-mix(in srgb,var(--accent) 84%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.12),0 8px 24px color-mix(in srgb,var(--accent) 35%,transparent)}
+html[data-style="glas"] .cam-fab{background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:inset 0 1px 0 var(--glass-edge),inset 0 0 0 1px var(--glass-line),var(--shadow-float)}
 html[data-style="glas"] .sheet{background:var(--glass-strong);-webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6);box-shadow:inset 0 1px 0 var(--glass-edge)}
 html[data-style="glas"] .vessel{background:var(--glass-sunk);border-color:color-mix(in srgb,var(--muted) 45%,transparent);box-shadow:inset 0 1px 0 var(--glass-edge)}
 html[data-style="glas"] .toast{background:color-mix(in srgb,var(--ink) 82%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
@@ -636,6 +641,7 @@ window.KB=(function(){
     <button class="tab" role="tab" data-view="history" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l4.5-5 4 3L20 6"/><path d="M4 20h16"/></svg>Verlauf</button>
     <button class="tab" role="tab" data-view="me" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 19.5c1.2-3.3 3.6-5 6.5-5s5.3 1.7 6.5 5"/></svg>Profil</button>
   </nav>
+  <button class="cam-fab" id="fabCam" aria-label="Essen fotografieren" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
   <button class="add-fab" id="fab" aria-label="Lebensmittel eintragen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <input type="file" id="camIn" class="vh" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
@@ -781,6 +787,7 @@ async function connect(){
 function applyImageCaps(){
   const acc=imageCaps&&imageCaps.mediaTypes&&imageCaps.mediaTypes.length?imageCaps.mediaTypes.join(","):"image/*";
   $("camIn").accept=acc;$("galIn").accept=acc;
+  $("fabCam").hidden=!imageCaps;
 }
 
 // ---------- calc ----------
@@ -997,7 +1004,7 @@ function showView(v,animate){
   state.view=v;try{localStorage.setItem("kalorienbuch-view",v)}catch(e){}
   ["today","history","me"].forEach(k=>{const el=$("view-"+k);el.hidden=k!==v;if(k===v&&animate){el.classList.remove("enter");void el.offsetWidth;el.classList.add("enter")}});
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===v)));
-  $("fab").hidden=v==="me";
+  $("fab").hidden=v==="me";$("dockWrap").classList.toggle("no-add",v==="me");
   if(v==="history")renderHistory();if(v==="me")renderMe();
   window.scrollTo(0,0);
 }
@@ -1179,6 +1186,7 @@ $("prevDay").onclick=()=>{state.date=addDays(state.date,-1);renderToday()};
 $("nextDay").onclick=()=>{if(state.date<today()){state.date=addDays(state.date,1);renderToday()}};
 $("dateTitle").onclick=()=>{state.date=today();renderToday()};
 $("fab").onclick=()=>openSheet("add",{meal:defaultMeal(),editId:null,q:"",tab:"food"});
+$("fabCam").onclick=()=>{openSheet("add",{meal:defaultMeal(),editId:null,tab:"ai",scanMode:"teller"});$("camIn").click()};
 $("camIn").addEventListener("change",()=>onPicked($("camIn")));
 $("galIn").addEventListener("change",()=>onPicked($("galIn")));
 $("sheetClose").onclick=closeSheet;
