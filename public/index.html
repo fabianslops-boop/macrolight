@@ -294,6 +294,9 @@ html[data-grad="1"] #glow{display:block}
 /* ---------- profile / settings ---------- */
 .p-sec{margin-top:28px}
 .p-sec>.eyebrow{display:block;margin:0 0 8px 16px}
+.p-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 16px 8px}
+.p-head>.eyebrow{margin:0}
+.look-dep[hidden]{display:none!important}
 .p-note{font-size:var(--t-footnote);color:var(--muted);margin:8px 16px 0}
 .field-row{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;position:relative}
 .group .field-row+.field-row::before,.group .field-row+.block::before,.group .block+.field-row::before,.group .block+.block::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
@@ -1123,7 +1126,7 @@ function renderWeight(){
 
 // ---------- render: profile ----------
 function renderMe(){
-  const S=state.settings,L=S.look;KB.loadAllFonts();
+  const S=state.settings,L=S.look,showLook=!S.show||S.show.look!==false;if(showLook)KB.loadAllFonts();
   const isCustom=L.accent.charAt(0)==="#";
   const goalRow=(id,k,label,unit)=>'<div class="field-row"><label for="'+id+'">'+label+'</label><input id="'+id+'" data-goal="'+k+'" inputmode="numeric" value="'+S[k]+'"><span class="unit">'+unit+'</span></div>';
   $("meBody").innerHTML=
@@ -1141,7 +1144,11 @@ function renderMe(){
   '</details></div>'+
   '<p class="p-note">Nach Mifflin-St Jeor. Eiweiß 2 g je kg, Fett 30 %, Rest Kohlenhydrate, Trinken 35 ml je kg. Richtwerte, keine ärztliche Beratung.</p></section>'+
 
-  '<section class="p-sec"><span class="eyebrow">Darstellung</span><div class="group">'+
+  '<section class="p-sec"><div class="p-head"><span class="eyebrow">Darstellung</span><button class="switch" role="switch" id="lookSwitch" aria-checked="'+showLook+'" aria-label="Farben und Stil zeigen"></button></div>'+
+  '<div class="group">'+
+    '<div class="field-row"><span class="lab">Weihnachtsdeko</span><button class="switch" role="switch" id="xmasSwitch" aria-checked="'+xmasOn()+'" aria-label="Weihnachtsdeko"></button></div>'+
+  '</div>'+
+  '<div class="look-dep"'+(showLook?'':' hidden')+'><div class="group" style="margin-top:12px">'+
     '<div class="block"><span class="lab">Stil</span>'+segHTML([["kraeftig","Kräftig"],["klar","Klar"],["glas","Glas"],["store","Weiß"]],L.style,'data-lk="style" data-val')+'</div>'+
     '<div class="block"><span class="lab">Erscheinungsbild</span>'+segHTML([["system","Automatisch"],["light","Hell"],["dark","Dunkel"]],L.theme,'data-lk="theme" data-val')+'</div>'+
     '<div class="block"><span class="lab">Akzentfarbe</span><div class="swatches">'+KB.ACCENTS.map(a=>'<button class="sw" data-lk="accent" data-val="'+a.id+'" aria-pressed="'+(L.accent===a.id)+'" aria-label="'+a.name+'" title="'+a.name+'"><i style="background:linear-gradient(135deg,'+a.l+' 50%,'+a.d+' 50%)"></i></button>').join("")+
@@ -1150,10 +1157,10 @@ function renderMe(){
     (L.style==="klar"?'<div class="field-row"><span class="lab">Sanfter Farbschein</span><button class="switch" role="switch" data-look-toggle="grad" aria-checked="'+!!L.grad+'" aria-label="Sanfter Farbschein"></button></div>':'')+
     '<div class="block"><span class="lab">Schriftgröße</span>'+segHTML([["klein","Klein"],["normal","Normal"],["gross","Groß"],["xl","Sehr groß"]],L.size,'data-lk="size" data-val')+'</div>'+
     '<div class="block"><span class="lab">Ecken</span>'+segHTML([["eckig","Eckig"],["weich","Weich"],["rund","Rund"]],L.radius,'data-lk="radius" data-val')+'</div>'+
-    '<div class="field-row"><span class="lab">Weihnachtsdeko</span><button class="switch" role="switch" id="xmasSwitch" aria-checked="'+xmasOn()+'" aria-label="Weihnachtsdeko"></button></div>'+
-  '</div><p class="p-note">„Kräftig“ zeigt farbige Karten auf Creme, „Klar“ die ruhige Fassung ohne Karten. „Glas“ legt die Kacheln als Milchglas über weiche Farbflächen, die Farben kommen vom Hintergrund oder von deiner Akzentfarbe. „Weiß“ zeigt deckende weiße Kacheln. Ohne eigene Farben nimmt der Hintergrund Töne deiner Akzentfarbe. „Automatisch“ folgt deinem Gerät. Die Schriftgröße folgt zusätzlich der Textgröße deines iPhones.</p></section>'+
+  '</div><p class="p-note">„Kräftig“ zeigt farbige Karten auf Creme, „Klar“ die ruhige Fassung ohne Karten. „Glas“ legt die Kacheln als Milchglas über weiche Farbflächen, die Farben kommen vom Hintergrund oder von deiner Akzentfarbe. „Weiß“ zeigt deckende weiße Kacheln. Ohne eigene Farben nimmt der Hintergrund Töne deiner Akzentfarbe. „Automatisch“ folgt deinem Gerät. Die Schriftgröße folgt zusätzlich der Textgröße deines iPhones.</p></div>'+
+  (showLook?'':'<p class="p-note">Farben, Stil und Schrift sind ausgeblendet. Mit dem Schalter oben holst du sie zurück.</p>')+'</section>'+
 
-  '<section class="p-sec"><span class="eyebrow">Schrift</span><div class="group">'+Object.keys(KB.FONTS).map(k=>{const f=KB.FONTS[k];
+  '<section class="p-sec look-dep"'+(showLook?'':' hidden')+'><span class="eyebrow">Schrift</span><div class="group">'+Object.keys(KB.FONTS).map(k=>{const f=KB.FONTS[k];
     return '<button class="fontopt" data-lk="font" data-val="'+k+'" aria-pressed="'+(L.font===k)+'"><span><span class="fn1 num" style="font-family:'+esc(f.d)+'">1.840 kcal</span><span class="fn2" style="font-family:'+esc(f.b)+'">'+esc(f.name)+'</span></span><span class="chk">'+svgI("check")+'</span></button>'}).join("")+'</div></section>'+
 
   '<section class="p-sec"><span class="eyebrow">Heute</span><div class="group">'+
@@ -1399,6 +1406,7 @@ $("meBody").addEventListener("click",e=>{
   const t=e.target;
   const lk=t.closest("[data-lk]");if(lk){if(lk.closest(".seg"))pressSeg(lk);setLook({[lk.dataset.lk]:lk.dataset.val});if(!lk.closest(".seg")||lk.dataset.lk==="style")renderMe();return}
   const lt=t.closest("[data-look-toggle]");if(lt){const k=lt.dataset.lookToggle;setLook({[k]:!state.settings.look[k]});lt.setAttribute("aria-checked",String(!!state.settings.look[k]));return}
+  if(t.closest("#lookSwitch")){state.settings.show={...state.settings.show,look:state.settings.show&&state.settings.show.look===false};saveSettings();renderMe();return}
   const xs=t.closest("#xmasSwitch");if(xs){state.settings.xmas=xmasOn()?"off":"on";xs.setAttribute("aria-checked",String(xmasOn()));saveSettings();applyXmas();return}
   const sh=t.closest("[data-show]");if(sh){const k=sh.dataset.show;state.settings.show={...state.settings.show,[k]:!state.settings.show[k]};sh.setAttribute("aria-checked",String(state.settings.show[k]));saveSettings();renderToday();return}
   if(t.closest("#resetLook")){setLook({...KB.DEF_LOOK});renderMe();toast("Darstellung zurückgesetzt");return}
