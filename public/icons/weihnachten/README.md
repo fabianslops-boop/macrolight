@@ -1,6 +1,6 @@
 # Weihnachts-Icons
 
-15 flache Icons im Macrolight-Stil (48 × 48, Rot, Tannengrün, Gold und Navy auf Creme).
+18 flache Icons im Plakat-Stil: kräftiges Rot (#C8102E), Tannengrün (#1F6E47), Gold (#E2B33C) und Creme (#FBF6EC). 48 × 48.
 
 Einzeln als Bild:
 
@@ -14,5 +14,5 @@ Alle auf einmal über das Sprite:
 <svg width="24" height="24" aria-hidden="true"><use href="/icons/weihnachten/sprite.svg#x-tannenbaum"/></svg>
 ```
 
-Namen: tannenbaum, geschenk, stern, schneeflocke, zuckerstange, lebkuchen, kugel, kerze, glocke,
-schneemann, muetze, strumpf, kakao, stechpalme, lebkuchenherz (siehe `names.json`).
+Namen: tannenbaum, tannen, kugel-streifen, kugel-zickzack, kugel-stern, schneeflocke, funkeln, tannenzweig,
+geschenk, zuckerstange, glocke, kerze, stern, herz, stechpalme, muetze, strumpf, kakao (siehe `names.json`).
