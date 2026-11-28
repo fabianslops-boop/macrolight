@@ -4,18 +4,26 @@ Kalorien-, Makro- und Trinkzähler fürs Handy. Eine einzige HTML-Seite ohne Bui
 
 ## Funktionen
 
-- Kalorien-Skala mit verbleibenden, gegessenen und Ziel-Kalorien
+- Energy Dial mit verbleibenden, gegessenen und Ziel-Kalorien
 - Eiweiß, Kohlenhydrate und Fett mit eigenen Zielen
 - Lebensmittelliste (je 100 g), eigene Einträge, „Wie gestern“
 - Trinkzähler mit 150, 200, 250, 330, 500, 750 und 1000 ml
 - Verlauf über 7 oder 30 Tage für Kalorien und Trinken, Gewichtskurve
-- Drei Stile: Glas (Milchglas-Kacheln über weichen Farbflächen, Standard), Weiß (deckende weiße Kacheln) und Klar
+- Drei Stile: Klar (Standard, Navy auf Creme), Glas (Milchglas-Kacheln über weichen Farbflächen) und Weiß (deckende weiße Kacheln)
 - Anpassbar: 17 Akzentfarben, 11 Hintergründe, Schrift, Schriftgröße, Ecken, Hell/Dunkel
 - Lässt sich als App zum Home-Bildschirm hinzufügen und funktioniert offline
 
 ## Design: Calm Precision
 
-Warmes Papierweiß, Anthrazit, ein gedecktes Waldgrün als einziger Akzent. Das wiederkehrende Element ist die Skala: feine Skalenstriche wie auf einer Küchenwaage oder einem Messbecher. Sie zeigt Kalorien, Makros, Trinkmenge und die Zeitachse im Verlauf. Schrift ist SF Pro (Systemschrift) mit Tabellenziffern, damit Zahlen beim Ändern nicht springen.
+Deep Navy (`#14243B`) auf Cremeweiß (`#F8F5ED`), Text in Charcoal (`#242B35`), Slate Blue (`#344C6B`) für Diagramme und Eiweiß. SF Pro mit Tabellenziffern. Wiederkehrendes Element sind Skalenstriche:
+
+- **Energy Dial:** Zifferblatt mit 60 Strichen über 240°, das sich mit den Kalorien des Tages füllt
+- **Macro Signature:** drei feine Skalen für Eiweiß, Kohlenhydrate und Fett
+- **Hydration:** Messzylinder mit Teilstrichen
+- **Food Journal:** Einträge je Mahlzeit in zeitlicher Reihenfolge mit Uhrzeit
+- **Verlauf:** ruhige Linien für Kalorien und Gewicht, Strich-Säulen fürs Trinken
+
+Logo ist ein geometrisches M (`public/icons/logo.svg`). Weitere Stile im Profil: Glas und Weiß.
 
 ## Speicherung
 
