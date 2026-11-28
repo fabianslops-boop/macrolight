@@ -416,6 +416,27 @@ details.calc[open]>summary svg{transform:rotate(90deg)}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,6px)}}
 .toast button{border:0;background:none;color:inherit;font-weight:600;padding:0;min-height:28px}
 
+/* ---------- christmas decoration (on from the first Advent to 6 January, or as set in Profil) ---------- */
+.xmas{display:none}
+html[data-xmas="1"] .xmas{display:inline-block}
+html[data-xmas="1"] .xmas-baubles{display:block}
+.xi{display:block;width:100%;height:100%}
+.hero{position:relative}
+.xmas-baubles{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none;z-index:1}
+.xmas-baubles .xi{position:absolute;top:-3px;transform-origin:50% 0;animation:sway 4.5s ease-in-out infinite alternate}
+.xmas-baubles .b1{left:22px;width:34px;height:34px}
+.xmas-baubles .b2{right:58px;width:24px;height:24px;animation-delay:-1.4s}
+.xmas-baubles .b3{right:20px;width:30px;height:30px;animation-delay:-2.6s}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.dial .xmas-spark{position:absolute;width:26px;height:26px;pointer-events:none;animation:twinkle 2.8s ease-in-out infinite}
+.dial .xmas-spark.s1{left:2%;top:6%}
+.dial .xmas-spark.s2{right:0;top:30%;width:18px;height:18px;animation-delay:-1.3s}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.82)}}
+.xmas-inline{width:.9em;height:.9em;vertical-align:-.06em;margin-left:.2em}
+.xmas-flake{width:15px;height:15px;vertical-align:-3px;margin-left:6px}
+.add-fab{position:relative}
+.xmas-hat{position:absolute;top:-15px;right:-9px;width:34px;height:34px;transform:rotate(16deg);pointer-events:none}
+
 /* ---------- parts every style has, kept quiet outside the rich style ---------- */
 .rich-only,.m-ic,.meal-ic{display:none}
 .m-left{font-size:var(--t-caption1);color:var(--muted)}
@@ -645,13 +666,16 @@ window.KB=(function(){
 </script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="x-tannen" viewBox="0 0 48 48"><title>Zwei Tannen</title><rect x="13.77" y="38.94" width="3.46" height="4.32" rx="0.72" fill="#C8102E"/><path d="M15.50 15.54L21.98 24.54H18.74L24.50 31.74H20.90L27.02 39.30H3.98L10.10 31.74H6.50L12.26 24.54H9.02Z" fill="#1F6E47" stroke="#1F6E47" stroke-width="1.44" stroke-linejoin="round"/><path d="M10.82 29.58Q15.50 32.46 20.54 28.86M7.58 37.14Q15.50 40.38 23.78 35.70" fill="none" stroke="#FBF6EC" stroke-width="1.22" stroke-linecap="round"/><circle cx="15.50" cy="22.02" r="0.97" fill="#FBF6EC"/><circle cx="12.98" cy="26.70" r="0.97" fill="#FBF6EC"/><circle cx="18.38" cy="26.34" r="0.97" fill="#FBF6EC"/><circle cx="10.46" cy="34.62" r="0.97" fill="#FBF6EC"/><circle cx="17.30" cy="34.26" r="0.97" fill="#FBF6EC"/><circle cx="20.90" cy="32.82" r="0.97" fill="#FBF6EC"/><path d="M15.5 11.58Q15.5 15.18 19.1 15.18Q15.5 15.18 15.5 18.78Q15.5 15.18 11.9 15.18Q15.5 15.18 15.5 11.58Z" fill="#E2B33C"/><rect x="28.29" y="37.34" width="4.42" height="5.52" rx="0.92" fill="#C8102E"/><path d="M30.50 7.44L38.78 18.94H34.64L42.00 28.14H37.40L45.22 37.80H15.78L23.60 28.14H19.00L26.36 18.94H22.22Z" fill="#1F6E47" stroke="#1F6E47" stroke-width="1.84" stroke-linejoin="round"/><path d="M24.52 25.38Q30.50 29.06 36.94 24.46M20.38 35.04Q30.50 39.18 41.08 33.20" fill="none" stroke="#FBF6EC" stroke-width="1.56" stroke-linecap="round"/><circle cx="30.50" cy="15.72" r="1.24" fill="#FBF6EC"/><circle cx="27.28" cy="21.70" r="1.24" fill="#FBF6EC"/><circle cx="34.18" cy="21.24" r="1.24" fill="#FBF6EC"/><circle cx="24.06" cy="31.82" r="1.24" fill="#FBF6EC"/><circle cx="32.80" cy="31.36" r="1.24" fill="#FBF6EC"/><circle cx="37.40" cy="29.52" r="1.24" fill="#FBF6EC"/><path d="M30.5 2.380000000000001Q30.5 6.98 35.1 6.98Q30.5 6.98 30.5 11.58Q30.5 6.98 25.9 6.98Q30.5 6.98 30.5 2.380000000000001Z" fill="#E2B33C"/></symbol><symbol id="x-kugel-streifen" viewBox="0 0 48 48"><title>Kugel mit Streifen</title><defs><clipPath id="mlks"><circle cx="24" cy="28" r="14"/></clipPath></defs><path d="M24 0v8" stroke="#C8102E" stroke-width="1.4"/><rect x="20.5" y="7.5" width="7" height="5.5" rx="1" fill="#E2B33C"/><circle cx="24" cy="28" r="14" fill="#C8102E"/><g clip-path="url(#mlks)" fill="#FBF6EC"><rect x="8" y="22" width="32" height="3"/><rect x="8" y="28.5" width="32" height="3"/></g></symbol><symbol id="x-kugel-zickzack" viewBox="0 0 48 48"><title>Kugel mit Zickzack</title><defs><clipPath id="mlkz"><circle cx="24" cy="28" r="14"/></clipPath></defs><path d="M24 0v8" stroke="#C8102E" stroke-width="1.4"/><rect x="20.5" y="7.5" width="7" height="5.5" rx="1" fill="#E2B33C"/><circle cx="24" cy="28" r="14" fill="#C8102E"/><g clip-path="url(#mlkz)"><path d="M8 30l3.2 -4 3.2 4l3.2 -4 3.2 4l3.2 -4 3.2 4l3.2 -4 3.2 4l3.2 -4 3.2 4" fill="none" stroke="#FBF6EC" stroke-width="2.3" stroke-linejoin="round"/></g></symbol><symbol id="x-kugel-stern" viewBox="0 0 48 48"><title>Kugel mit Stern</title><defs><clipPath id="mlkx"><circle cx="24" cy="28" r="14"/></clipPath></defs><path d="M24 0v8" stroke="#C8102E" stroke-width="1.4"/><rect x="20.5" y="7.5" width="7" height="5.5" rx="1" fill="#E2B33C"/><circle cx="24" cy="28" r="14" fill="#C8102E"/><path d="M24 21Q24 28 31 28Q24 28 24 35Q24 28 17 28Q24 28 24 21Z" fill="#E2B33C"/></symbol><symbol id="x-funkeln" viewBox="0 0 48 48"><title>Funkeln</title><path d="M21 11Q21 26 36 26Q21 26 21 41Q21 26 6 26Q21 26 21 11Z" fill="#E2B33C"/><path d="M37 5.5Q37 11 42.5 11Q37 11 37 16.5Q37 11 31.5 11Q37 11 37 5.5Z" fill="#E2B33C"/><path d="M38 34.5Q38 38 41.5 38Q38 38 38 41.5Q38 38 34.5 38Q38 38 38 34.5Z" fill="#E2B33C"/></symbol><symbol id="x-schneeflocke" viewBox="0 0 48 48"><title>Schneeflocke</title><g fill="none" stroke="#C8102E" stroke-width="2.3" stroke-linecap="round"><path d="M24 24L24.00 7.00"/><path d="M24.00 16.00l-3.68 -3.68"/><path d="M24.00 16.00l3.68 -3.68"/><path d="M24.00 11.00l-2.55 -2.55"/><path d="M24.00 11.00l2.55 -2.55"/><path d="M24 24L38.72 15.50"/><path d="M30.93 20.00l1.35 -5.02"/><path d="M30.93 20.00l5.02 1.35"/><path d="M35.26 17.50l0.93 -3.48"/><path d="M35.26 17.50l3.48 0.93"/><path d="M24 24L38.72 32.50"/><path d="M30.93 28.00l5.02 -1.35"/><path d="M30.93 28.00l1.35 5.02"/><path d="M35.26 30.50l3.48 -0.93"/><path d="M35.26 30.50l0.93 3.48"/><path d="M24 24L24.00 41.00"/><path d="M24.00 32.00l3.68 3.68"/><path d="M24.00 32.00l-3.68 3.68"/><path d="M24.00 37.00l2.55 2.55"/><path d="M24.00 37.00l-2.55 2.55"/><path d="M24 24L9.28 32.50"/><path d="M17.07 28.00l-1.35 5.02"/><path d="M17.07 28.00l-5.02 -1.35"/><path d="M12.74 30.50l-0.93 3.48"/><path d="M12.74 30.50l-3.48 -0.93"/><path d="M24 24L9.28 15.50"/><path d="M17.07 20.00l-5.02 1.35"/><path d="M17.07 20.00l-1.35 -5.02"/><path d="M12.74 17.50l-3.48 0.93"/><path d="M12.74 17.50l-0.93 -3.48"/></g><circle cx="24" cy="24" r="2.6" fill="#C8102E"/></symbol><symbol id="x-muetze" viewBox="0 0 48 48"><title>Weihnachtsmütze</title><path d="M9.5 33C10.5 21 18 11.5 30 9.5c4-.7 7.3 1.6 6.6 5.4-3.2-1.7-6.6-.6-7.4 2.6L35.5 33z" fill="#C8102E"/>
+<circle cx="37.2" cy="14.6" r="3.8" fill="#FBF6EC" stroke="#A30D25" stroke-width="1.2"/>
+<rect x="7" y="31" width="31" height="8.5" rx="4.25" fill="#FBF6EC" stroke="#A30D25" stroke-width="1.2"/></symbol></svg>
 <div id="glow"></div>
 <div class="app">
 
   <!-- HEUTE -->
   <main class="view" id="view-today">
     <header class="head">
-      <h1 class="title sentence"><button class="title-btn" id="dateTitle" aria-label="Zu heute springen"><span id="dayName">Heute</span><span class="stop">.</span></button> <span class="title-sub num" id="dayDate"></span></h1>
+      <h1 class="title sentence"><button class="title-btn" id="dateTitle" aria-label="Zu heute springen"><span id="dayName">Heute</span><span class="stop">.</span></button><span class="xmas xmas-inline"><svg class="xi" viewBox="0 0 48 48" aria-hidden="true"><use href="#x-tannen"/></svg></span> <span class="title-sub num" id="dayDate"></span></h1>
       <div class="daynav">
         <button class="icon-btn" id="prevDay" aria-label="Vorheriger Tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
         <button class="icon-btn" id="nextDay" aria-label="Nächster Tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -660,7 +684,8 @@ window.KB=(function(){
 
     <div class="instrument">
       <section class="hero" id="hero" aria-label="Kalorien">
-        <div class="dial"><svg id="dialSvg" viewBox="0 0 300 222" role="img"></svg>
+        <div class="xmas xmas-baubles"><svg class="xi b1" viewBox="0 0 48 48" aria-hidden="true"><use href="#x-kugel-streifen"/></svg><svg class="xi b2" viewBox="0 0 48 48" aria-hidden="true"><use href="#x-kugel-stern"/></svg><svg class="xi b3" viewBox="0 0 48 48" aria-hidden="true"><use href="#x-kugel-zickzack"/></svg></div>
+        <div class="dial"><svg id="dialSvg" viewBox="0 0 300 222" role="img"></svg><span class="xmas xmas-spark s1"><svg class="xi" viewBox="0 0 48 48" aria-hidden="true"><use href="#x-funkeln"/></svg></span><span class="xmas xmas-spark s2"><svg class="xi" viewBox="0 0 48 48" aria-hidden="true"><use href="#x-funkeln"/></svg></span>
           <div class="dial-center"><span class="big" id="leftNum">2.000</span><span class="big-label" id="leftLabel">kcal übrig</span></div></div>
         <div class="scale-legend dial-legend num"><span><b id="eatenNum">0</b> gegessen</span><span>Ziel <b id="goalNum">2.000</b> kcal</span></div>
         <div class="rich-only meal-dist"><div class="mealbar" id="mealBar"></div><div class="meal-legend num" id="mealLegend"></div></div>
@@ -676,7 +701,7 @@ window.KB=(function(){
         <div class="vessel" id="vessel" role="img"><div class="lvl" id="wLvl"></div><div class="grad"></div></div>
         <div class="w-info">
           <div>
-            <div class="w-top"><span class="eyebrow">Trinken</span><button class="icon-btn" id="wUndo" data-water-undo aria-label="Letztes Getränk entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
+            <div class="w-top"><span class="eyebrow">Trinken<span class="xmas xmas-flake"><svg class="xi" viewBox="0 0 48 48" aria-hidden="true"><use href="#x-schneeflocke"/></svg></span></span><button class="icon-btn" id="wUndo" data-water-undo aria-label="Letztes Getränk entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
             <div class="w-amount" style="margin-top:6px"><span id="wNow">0</span><span class="unit">ml</span></div>
             <div class="w-goal num" id="wGoal">von 2.500 ml</div>
           </div>
@@ -730,7 +755,7 @@ window.KB=(function(){
     <button class="tab" role="tab" data-view="me" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 19.5c1.2-3.3 3.6-5 6.5-5s5.3 1.7 6.5 5"/></svg>Profil</button>
   </nav>
   <button class="cam-fab" id="fabCam" aria-label="Essen fotografieren" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
-  <button class="add-fab" id="fab" aria-label="Lebensmittel eintragen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="add-fab" id="fab" aria-label="Lebensmittel eintragen"><span class="xmas xmas-hat"><svg class="xi" viewBox="0 0 48 48" aria-hidden="true"><use href="#x-muetze"/></svg></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <input type="file" id="camIn" class="vh" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
 <input type="file" id="galIn" class="vh" accept="image/*" tabindex="-1" aria-hidden="true">
@@ -795,7 +820,7 @@ const PRESETS=[{ml:150,name:"Tasse",i:"cup"},{ml:200,name:"Kl. Glas",i:"glass"},
   {ml:500,name:"Flasche",i:"bottle"},{ml:750,name:"Sportflasche",i:"sport"},{ml:1000,name:"Liter",i:"carafe"}];
 const QUICK=[250,330,500];
 const iconForMl=ml=>(PRESETS.find(p=>p.ml===ml)||{i:ml>=750?"carafe":ml>=400?"bottle":"glass"}).i;
-const DEF_SETTINGS={goal:2000,p:110,c:230,f:70,water:2500,look:{...KB.DEF_LOOK},show:{macros:true,water:true}};
+const DEF_SETTINGS={goal:2000,p:110,c:230,f:70,water:2500,xmas:"auto",look:{...KB.DEF_LOOK},show:{macros:true,water:true}};
 // storage keys keep the app's former name so saved entries carry over
 const CACHE_KEY="kalorienbuch-v1";
 const nf=new Intl.NumberFormat("de-DE",{maximumFractionDigits:0});
@@ -951,8 +976,17 @@ function drawDial(ratio){
   svg.querySelector(".pin").style.transform="rotate("+(DIAL.sweep*k).toFixed(2)+"deg)";
 }
 
+// christmas decoration: "auto" runs from the first Advent to 6 January
+function firstAdvent(y){const xmas=new Date(y,11,25),back=xmas.getDay()||7;return new Date(y,11,25-back-21)}
+function xmasOn(){
+  const m=state.settings.xmas;if(m==="on")return true;if(m==="off")return false;
+  const d=new Date(),day=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  return day>=firstAdvent(d.getFullYear())||(d.getMonth()===0&&d.getDate()<=6);
+}
+function applyXmas(){document.documentElement.setAttribute("data-xmas",xmasOn()?"1":"0")}
+
 // ---------- render: today ----------
-function renderAll(fromSnap){renderToday();if(state.view==="history")renderHistory();if(state.view==="me"&&!fromSnap)renderMe()}
+function renderAll(fromSnap){applyXmas();renderToday();if(state.view==="history")renderHistory();if(state.view==="me"&&!fromSnap)renderMe()}
 function renderToday(){
   const d=state.date,t=today(),o=day(d),list=o.entries,tot=sum(list),S=state.settings,dd=parseIso(d);
   $("dayName").textContent=d===t?"Heute":d===addDays(t,-1)?"Gestern":dd.toLocaleDateString("de-DE",{weekday:"long"});
@@ -1125,7 +1159,8 @@ function renderMe(){
   '<section class="p-sec"><span class="eyebrow">Heute</span><div class="group">'+
     '<div class="field-row"><span class="lab">Makros zeigen</span><button class="switch" role="switch" data-show="macros" aria-checked="'+S.show.macros+'" aria-label="Makros zeigen"></button></div>'+
     '<div class="field-row"><span class="lab">Trinken zeigen</span><button class="switch" role="switch" data-show="water" aria-checked="'+S.show.water+'" aria-label="Trinken zeigen"></button></div>'+
-  '</div></section>'+
+    '<div class="block"><span class="lab">Weihnachtsdeko</span>'+segHTML([["auto","Automatisch"],["on","An"],["off","Aus"]],S.xmas||"auto",'data-xmas-set')+'</div>'+
+  '</div><p class="p-note">„Automatisch“ zeigt die Deko vom 1. Advent bis zum 6. Januar.</p></section>'+
 
   (sample&&sample.remote?'<section class="p-sec"><span class="eyebrow">KI-Scanner</span><div class="group"><div class="field-row"><label for="aiCode">Zugangscode</label><input id="aiCode" type="password" autocomplete="off" style="width:150px" placeholder="'+(getCode()?"gespeichert":"eingeben")+'"></div></div>'+
     '<p class="p-note">Fotos und Beschreibungen schätzt Claude Haiku über deinen eigenen API-Schlüssel, ein Scan kostet etwa 0,05 Cent. Der Code bleibt auf diesem Gerät.</p></section>':'')+
@@ -1365,6 +1400,7 @@ $("meBody").addEventListener("click",e=>{
   const t=e.target;
   const lk=t.closest("[data-lk]");if(lk){if(lk.closest(".seg"))pressSeg(lk);setLook({[lk.dataset.lk]:lk.dataset.val});if(!lk.closest(".seg")||lk.dataset.lk==="style")renderMe();return}
   const lt=t.closest("[data-look-toggle]");if(lt){const k=lt.dataset.lookToggle;setLook({[k]:!state.settings.look[k]});lt.setAttribute("aria-checked",String(!!state.settings.look[k]));return}
+  const xs=t.closest("[data-xmas-set]");if(xs){pressSeg(xs);state.settings.xmas=xs.dataset.xmasSet;saveSettings();applyXmas();return}
   const sh=t.closest("[data-show]");if(sh){const k=sh.dataset.show;state.settings.show={...state.settings.show,[k]:!state.settings.show[k]};sh.setAttribute("aria-checked",String(state.settings.show[k]));saveSettings();renderToday();return}
   if(t.closest("#resetLook")){setLook({...KB.DEF_LOOK});renderMe();toast("Darstellung zurückgesetzt");return}
   if(t.closest("#exportCsv"))exportCsv();
@@ -1423,7 +1459,7 @@ function toast(msg,undo){
 let lastToday=today();
 setInterval(()=>{const t=today();if(t!==lastToday){if(state.date===lastToday)state.date=t;lastToday=t;renderAll()}},60000);
 
-cacheRead();KB.applyLook(state.settings.look);renderToday();showView(state.view);connect();
+cacheRead();KB.applyLook(state.settings.look);applyXmas();renderToday();showView(state.view);connect();
 })();
 </script>
 <script>

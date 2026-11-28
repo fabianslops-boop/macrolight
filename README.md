@@ -11,6 +11,7 @@ Kalorien-, Makro- und Trinkzähler fürs Handy. Eine einzige HTML-Seite ohne Bui
 - Verlauf über 7 oder 30 Tage für Kalorien und Trinken, Gewichtskurve
 - Vier Stile: Kräftig (Standard, farbige Karten auf Creme), Klar (ruhig, ohne Karten), Glas (Milchglas über Farbflächen) und Weiß (deckende weiße Kacheln)
 - Anpassbar: 17 Akzentfarben, 11 Hintergründe, Schrift, Schriftgröße, Ecken, Hell/Dunkel
+- Weihnachtsdeko (Kugeln, Funkeln, Tannen, Schneeflocke, Mütze am +): automatisch vom 1. Advent bis 6. Januar, im Profil auf An oder Aus stellbar. Die Icons liegen in `public/icons/weihnachten/`
 - Lässt sich als App zum Home-Bildschirm hinzufügen und funktioniert offline
 
 ## Design: Calm Precision
