@@ -976,12 +976,11 @@ function drawDial(ratio){
   svg.querySelector(".pin").style.transform="rotate("+(DIAL.sweep*k).toFixed(2)+"deg)";
 }
 
-// christmas decoration: "auto" runs from the first Advent to 6 January
-function firstAdvent(y){const xmas=new Date(y,11,25),back=xmas.getDay()||7;return new Date(y,11,25-back-21)}
+// christmas decoration: the switch in Darstellung sets "on" or "off"; untouched ("auto") it shows from 15 November to 6 January
 function xmasOn(){
   const m=state.settings.xmas;if(m==="on")return true;if(m==="off")return false;
-  const d=new Date(),day=new Date(d.getFullYear(),d.getMonth(),d.getDate());
-  return day>=firstAdvent(d.getFullYear())||(d.getMonth()===0&&d.getDate()<=6);
+  const d=new Date(),mo=d.getMonth(),dd=d.getDate();
+  return (mo===10&&dd>=15)||mo===11||(mo===0&&dd<=6);
 }
 function applyXmas(){document.documentElement.setAttribute("data-xmas",xmasOn()?"1":"0")}
 
@@ -1151,6 +1150,7 @@ function renderMe(){
     (L.style==="klar"?'<div class="field-row"><span class="lab">Sanfter Farbschein</span><button class="switch" role="switch" data-look-toggle="grad" aria-checked="'+!!L.grad+'" aria-label="Sanfter Farbschein"></button></div>':'')+
     '<div class="block"><span class="lab">Schriftgröße</span>'+segHTML([["klein","Klein"],["normal","Normal"],["gross","Groß"],["xl","Sehr groß"]],L.size,'data-lk="size" data-val')+'</div>'+
     '<div class="block"><span class="lab">Ecken</span>'+segHTML([["eckig","Eckig"],["weich","Weich"],["rund","Rund"]],L.radius,'data-lk="radius" data-val')+'</div>'+
+    '<div class="field-row"><span class="lab">Weihnachtsdeko</span><button class="switch" role="switch" id="xmasSwitch" aria-checked="'+xmasOn()+'" aria-label="Weihnachtsdeko"></button></div>'+
   '</div><p class="p-note">„Kräftig“ zeigt farbige Karten auf Creme, „Klar“ die ruhige Fassung ohne Karten. „Glas“ legt die Kacheln als Milchglas über weiche Farbflächen, die Farben kommen vom Hintergrund oder von deiner Akzentfarbe. „Weiß“ zeigt deckende weiße Kacheln. Ohne eigene Farben nimmt der Hintergrund Töne deiner Akzentfarbe. „Automatisch“ folgt deinem Gerät. Die Schriftgröße folgt zusätzlich der Textgröße deines iPhones.</p></section>'+
 
   '<section class="p-sec"><span class="eyebrow">Schrift</span><div class="group">'+Object.keys(KB.FONTS).map(k=>{const f=KB.FONTS[k];
@@ -1159,8 +1159,7 @@ function renderMe(){
   '<section class="p-sec"><span class="eyebrow">Heute</span><div class="group">'+
     '<div class="field-row"><span class="lab">Makros zeigen</span><button class="switch" role="switch" data-show="macros" aria-checked="'+S.show.macros+'" aria-label="Makros zeigen"></button></div>'+
     '<div class="field-row"><span class="lab">Trinken zeigen</span><button class="switch" role="switch" data-show="water" aria-checked="'+S.show.water+'" aria-label="Trinken zeigen"></button></div>'+
-    '<div class="block"><span class="lab">Weihnachtsdeko</span>'+segHTML([["auto","Automatisch"],["on","An"],["off","Aus"]],S.xmas||"auto",'data-xmas-set')+'</div>'+
-  '</div><p class="p-note">„Automatisch“ zeigt die Deko vom 1. Advent bis zum 6. Januar.</p></section>'+
+  '</div></section>'+
 
   (sample&&sample.remote?'<section class="p-sec"><span class="eyebrow">KI-Scanner</span><div class="group"><div class="field-row"><label for="aiCode">Zugangscode</label><input id="aiCode" type="password" autocomplete="off" style="width:150px" placeholder="'+(getCode()?"gespeichert":"eingeben")+'"></div></div>'+
     '<p class="p-note">Fotos und Beschreibungen schätzt Claude Haiku über deinen eigenen API-Schlüssel, ein Scan kostet etwa 0,05 Cent. Der Code bleibt auf diesem Gerät.</p></section>':'')+
@@ -1400,7 +1399,7 @@ $("meBody").addEventListener("click",e=>{
   const t=e.target;
   const lk=t.closest("[data-lk]");if(lk){if(lk.closest(".seg"))pressSeg(lk);setLook({[lk.dataset.lk]:lk.dataset.val});if(!lk.closest(".seg")||lk.dataset.lk==="style")renderMe();return}
   const lt=t.closest("[data-look-toggle]");if(lt){const k=lt.dataset.lookToggle;setLook({[k]:!state.settings.look[k]});lt.setAttribute("aria-checked",String(!!state.settings.look[k]));return}
-  const xs=t.closest("[data-xmas-set]");if(xs){pressSeg(xs);state.settings.xmas=xs.dataset.xmasSet;saveSettings();applyXmas();return}
+  const xs=t.closest("#xmasSwitch");if(xs){state.settings.xmas=xmasOn()?"off":"on";xs.setAttribute("aria-checked",String(xmasOn()));saveSettings();applyXmas();return}
   const sh=t.closest("[data-show]");if(sh){const k=sh.dataset.show;state.settings.show={...state.settings.show,[k]:!state.settings.show[k]};sh.setAttribute("aria-checked",String(state.settings.show[k]));saveSettings();renderToday();return}
   if(t.closest("#resetLook")){setLook({...KB.DEF_LOOK});renderMe();toast("Darstellung zurückgesetzt");return}
   if(t.closest("#exportCsv"))exportCsv();
