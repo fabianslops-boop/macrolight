@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="x-tannenbaum" viewBox="0 0 48 48"><title>Tannenbaum</title><rect x="21" y="36" width="6" height="7" rx="1.6" fill="#B87A4B"/>
+<path d="M24 23 39 37H9Z" fill="#2F6448" stroke="#2F6448" stroke-width="3" stroke-linejoin="round"/>
+<path d="M24 16 35.5 29h-23Z" fill="#3F7D5C" stroke="#3F7D5C" stroke-width="3" stroke-linejoin="round"/>
+<path d="M24 10 32 21H16Z" fill="#58976F" stroke="#58976F" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="19.5" cy="27" r="1.7" fill="#C8553D"/><circle cx="28.5" cy="33" r="1.7" fill="#E3B866"/>
+<circle cx="27" cy="20.5" r="1.5" fill="#E3B866"/><circle cx="20" cy="34.5" r="1.5" fill="#C8553D"/>
+<polygon points="24.00,3.20 25.35,6.34 28.76,6.65 26.19,8.91 26.94,12.25 24.00,10.50 21.06,12.25 21.81,8.91 19.24,6.65 22.65,6.34" fill="#E3B866" stroke="#E3B866" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+<symbol id="x-geschenk" viewBox="0 0 48 48"><title>Geschenk</title><rect x="10" y="22" width="28" height="20" rx="3.5" fill="#C8553D"/>
+<rect x="8" y="16" width="32" height="8" rx="2.8" fill="#A8432F"/>
+<rect x="21.5" y="16" width="5" height="26" fill="#E3B866"/>
+<g fill="#E3B866"><ellipse cx="19" cy="12.5" rx="5.2" ry="3.4" transform="rotate(-28 19 12.5)"/><ellipse cx="29" cy="12.5" rx="5.2" ry="3.4" transform="rotate(28 29 12.5)"/></g>
+<circle cx="24" cy="15" r="2.8" fill="#C99A45"/></symbol>
+<symbol id="x-stern" viewBox="0 0 48 48"><title>Stern</title><polygon points="24.00,8.50 29.05,18.54 40.17,20.25 32.18,28.16 33.99,39.25 24.00,34.10 14.01,39.25 15.82,28.16 7.83,20.25 18.95,18.54" fill="#E3B866" stroke="#E3B866" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="20.4" cy="25.5" r="1.3" fill="#14243B"/><circle cx="27.6" cy="25.5" r="1.3" fill="#14243B"/><path d="M21.9 28.1q2.1 1.7 4.2 0" fill="none" stroke="#14243B" stroke-width="1.3" stroke-linecap="round"/><circle cx="17.8" cy="27.7" r="1.7" fill="#EE8A6A" opacity=".55"/><circle cx="30.2" cy="27.7" r="1.7" fill="#EE8A6A" opacity=".55"/></symbol>
+<symbol id="x-schneeflocke" viewBox="0 0 48 48"><title>Schneeflocke</title><g fill="none" stroke="#6F93BD" stroke-width="2.6" stroke-linecap="round"><path d="M24.00 8.00L24.00 40.00"/><path d="M37.86 16.00L10.14 32.00"/><path d="M37.86 32.00L10.14 16.00"/><path d="M24.00 34.00l3.21 -3.83"/><path d="M24.00 34.00l-3.21 -3.83"/><path d="M15.34 29.00l4.92 0.87"/><path d="M15.34 29.00l1.71 -4.70"/><path d="M15.34 19.00l1.71 4.70"/><path d="M15.34 19.00l4.92 -0.87"/><path d="M24.00 14.00l-3.21 3.83"/><path d="M24.00 14.00l3.21 3.83"/><path d="M32.66 19.00l-4.92 -0.87"/><path d="M32.66 19.00l-1.71 4.70"/><path d="M32.66 29.00l-1.71 -4.70"/><path d="M32.66 29.00l-4.92 0.87"/></g>
+<circle cx="24" cy="24" r="3" fill="#6F93BD"/></symbol>
+<symbol id="x-zuckerstange" viewBox="0 0 48 48"><title>Zuckerstange</title><path d="M28 42V17a6.5 6.5 0 0 0-13 0v3" fill="none" stroke="#DCD5C7" stroke-width="8.4" stroke-linecap="round"/>
+<path d="M28 42V17a6.5 6.5 0 0 0-13 0v3" fill="none" stroke="#FDFBF6" stroke-width="6" stroke-linecap="round"/>
+<path d="M28 42V17a6.5 6.5 0 0 0-13 0v3" fill="none" stroke="#C8553D" stroke-width="6" stroke-dasharray="3.6 3.6" stroke-dashoffset="1"/></symbol>
+<symbol id="x-lebkuchen" viewBox="0 0 48 48"><title>Lebkuchenmann</title><g fill="#B87A4B">
+<circle cx="24" cy="12.5" r="7"/>
+<rect x="10" y="20.5" width="28" height="7" rx="3.5"/>
+<rect x="17" y="18.5" width="14" height="15" rx="5"/>
+<rect x="16" y="29" width="6.5" height="13" rx="3.25"/><rect x="25.5" y="29" width="6.5" height="13" rx="3.25"/></g>
+<circle cx="21.4" cy="12" r="1.1" fill="#14243B"/><circle cx="26.6" cy="12" r="1.1" fill="#14243B"/><path d="M22.1 14.6q1.9 1.5 3.8 0" fill="none" stroke="#14243B" stroke-width="1.3" stroke-linecap="round"/>
+<g fill="#FDFBF6"><circle cx="24" cy="23.5" r="1.3"/><circle cx="24" cy="28.5" r="1.3"/></g>
+<g fill="none" stroke="#FDFBF6" stroke-width="1.3" stroke-linecap="round"><path d="M13.5 21.8v4.4M34.5 21.8v4.4M17.5 39.5h3.5M27 39.5h3.5"/></g></symbol>
+<symbol id="x-kugel" viewBox="0 0 48 48"><title>Christbaumkugel</title><circle cx="24" cy="5.8" r="2.1" fill="none" stroke="#C99A45" stroke-width="1.5"/>
+<rect x="20" y="7.5" width="8" height="5.5" rx="1.6" fill="#E3B866"/>
+<circle cx="24" cy="27.5" r="15" fill="#C8553D"/>
+<ellipse cx="17.5" cy="21" rx="3" ry="4.6" transform="rotate(-30 17.5 21)" fill="#FFFFFF" opacity=".32"/>
+<circle cx="19.6" cy="28.5" r="1.5" fill="#14243B"/><circle cx="28.4" cy="28.5" r="1.5" fill="#14243B"/><path d="M21.6 31.1q2.4 1.9 4.8 0" fill="none" stroke="#14243B" stroke-width="1.3" stroke-linecap="round"/></symbol>
+<symbol id="x-kerze" viewBox="0 0 48 48"><title>Kerze</title><rect x="12" y="39" width="24" height="5" rx="2.5" fill="#E3B866"/>
+<rect x="17" y="20" width="14" height="21" rx="3" fill="#C8553D"/>
+<path d="M17 23.5c0-2 1.4-3.5 3.2-3.5h7.6c1.8 0 3.2 1.5 3.2 3.5v1.5c-1 0-1.6.8-1.6 2s-1.4 1.6-1.6 0-.7-2-1.6-2-1.6.8-1.6 2.6-2 1.8-2 0 .4-2.6-1.4-2.6-1.6 1-1.6 2.2-2.6 1.4-2.6-.2z" fill="#FDFBF6"/>
+<path d="M24 17v3" stroke="#14243B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M24 6.5c3 3.6 4.2 6.6 2.4 8.8-1.2 1.4-3.6 1.4-4.8 0-1.8-2.2-.6-5.2 2.4-8.8z" fill="#E3B866"/>
+<path d="M24 11c1.2 1.4 1.6 2.6.9 3.4-.5.5-1.3.5-1.8 0-.7-.8-.3-2 .9-3.4z" fill="#F7DE9E"/></symbol>
+<symbol id="x-glocke" viewBox="0 0 48 48"><title>Glocke</title><path d="M24 11c-7 0-10.5 5.6-10.5 12.4v7.2L10 35.5h28l-3.5-4.9v-7.2C34.5 16.6 31 11 24 11z" fill="#E3B866" stroke="#E3B866" stroke-width="2" stroke-linejoin="round"/>
+<path d="M17.8 21.5c.4-3.4 2.2-5.6 4.6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+<circle cx="24" cy="38.5" r="3.4" fill="#C99A45"/>
+<g fill="#C8553D"><ellipse cx="19.2" cy="8.6" rx="4.4" ry="2.9" transform="rotate(-25 19.2 8.6)"/><ellipse cx="28.8" cy="8.6" rx="4.4" ry="2.9" transform="rotate(25 28.8 8.6)"/></g>
+<circle cx="24" cy="10" r="2.4" fill="#A8432F"/></symbol>
+<symbol id="x-schneemann" viewBox="0 0 48 48"><title>Schneemann</title><circle cx="24" cy="33" r="11" fill="#FDFBF6" stroke="#DCD5C7" stroke-width="1.5"/>
+<circle cx="24" cy="16.5" r="8" fill="#FDFBF6" stroke="#DCD5C7" stroke-width="1.5"/>
+<rect x="15.5" y="8.8" width="17" height="3" rx="1.5" fill="#14243B"/>
+<rect x="18.5" y="2.8" width="11" height="7" rx="1.6" fill="#14243B"/>
+<rect x="18.5" y="7.2" width="11" height="1.6" fill="#C8553D"/>
+<circle cx="21" cy="15.5" r="1.2" fill="#14243B"/><circle cx="27" cy="15.5" r="1.2" fill="#14243B"/>
+<path d="M24 17.6l5.2 1.3-5.2 1.3z" fill="#E8893C" stroke="#E8893C" stroke-width=".8" stroke-linejoin="round"/>
+<rect x="16" y="22.5" width="16" height="4" rx="2" fill="#C8553D"/><rect x="25" y="24.5" width="4" height="8" rx="1.6" fill="#A8432F"/>
+<circle cx="24" cy="31" r="1.2" fill="#14243B"/><circle cx="24" cy="36" r="1.2" fill="#14243B"/></symbol>
+<symbol id="x-muetze" viewBox="0 0 48 48"><title>Weihnachtsmütze</title><path d="M9.5 33C10.5 21 18 11.5 30 9.5c4-.7 7.3 1.6 6.6 5.4-3.2-1.7-6.6-.6-7.4 2.6L35.5 33z" fill="#C8553D"/>
+<circle cx="37.2" cy="14.6" r="3.8" fill="#FDFBF6" stroke="#DCD5C7" stroke-width="1.2"/>
+<rect x="7" y="31" width="31" height="8.5" rx="4.25" fill="#FDFBF6" stroke="#DCD5C7" stroke-width="1.2"/></symbol>
+<symbol id="x-strumpf" viewBox="0 0 48 48"><title>Strumpf</title><path d="M17 12h14v15.5c0 5.4-2.2 9.3-7.4 12.1l-4.2 2.3c-4 2.2-8.7.6-9.9-3.4-1-3.6.6-6.6 4.4-8.6l3.1-1.6z" fill="#C8553D"/>
+<path d="M13.2 36.9c.9 2.4 3.6 3.4 6 2.2" fill="none" stroke="#E3B866" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="17" y="20.5" width="14" height="3" fill="#3F7D5C"/>
+<rect x="15" y="6" width="18" height="8" rx="2.6" fill="#FDFBF6" stroke="#DCD5C7" stroke-width="1.2"/></symbol>
+<symbol id="x-kakao" viewBox="0 0 48 48"><title>Kakao</title><g fill="none" stroke="#B7AE9C" stroke-width="1.8" stroke-linecap="round"><path d="M19 13c-1.6-1.8-1.6-3.6 0-5.4M25 13c-1.6-1.8-1.6-3.6 0-5.4"/></g>
+<path d="M33 22.5h2.6a5 5 0 0 1 0 10H33" fill="none" stroke="#14243B" stroke-width="3.4"/>
+<rect x="11" y="17" width="22" height="24" rx="4.5" fill="#14243B"/>
+<rect x="13.5" y="14.5" width="5" height="5" rx="1.6" fill="#FDFBF6" stroke="#DCD5C7" stroke-width="1"/>
+<rect x="20" y="15" width="5" height="5" rx="1.6" fill="#FDFBF6" stroke="#DCD5C7" stroke-width="1" transform="rotate(12 22.5 17.5)"/>
+<path d="M22 33.4l-3.4-3.3a2.1 2.1 0 0 1 3.4-2.5 2.1 2.1 0 0 1 3.4 2.5z" fill="#C8553D"/></symbol>
+<symbol id="x-stechpalme" viewBox="0 0 48 48"><title>Stechpalme</title><path d="M24 27C20 21 13 18.5 6.5 21.5c3 1.2 3.4 3.8 1.8 6.2 3.4-.4 5.4 1.6 5.2 4.8 3.6-2.4 7-3.4 10.5-5.5z" fill="#3F7D5C"/><path d="M24 27C20 21 13 18.5 6.5 21.5c3 1.2 3.4 3.8 1.8 6.2 3.4-.4 5.4 1.6 5.2 4.8 3.6-2.4 7-3.4 10.5-5.5z" fill="#58976F" transform="matrix(-1 0 0 1 48 0)"/>
+<path d="M10 23.5c4 .5 8.5 1.5 13 3.3M38 23.5c-4 .5-8.5 1.5-13 3.3" fill="none" stroke="#2F6448" stroke-width="1" stroke-linecap="round" opacity=".6"/>
+<g fill="#C8553D"><circle cx="21" cy="28" r="3.3"/><circle cx="27" cy="28" r="3.3"/><circle cx="24" cy="23.2" r="3.3"/></g>
+<g fill="#FFFFFF" opacity=".5"><circle cx="20" cy="27" r=".9"/><circle cx="26" cy="27" r=".9"/><circle cx="23" cy="22.2" r=".9"/></g></symbol>
+<symbol id="x-lebkuchenherz" viewBox="0 0 48 48"><title>Lebkuchenherz</title><path d="M24 41 9.6 26.8C5.2 22.4 5.6 15.2 10.6 11.8c4.2-2.8 9.6-1.6 13.4 2.6 3.8-4.2 9.2-5.4 13.4-2.6 5 3.4 5.4 10.6 1 15z" fill="#B87A4B" stroke="#B87A4B" stroke-width="2" stroke-linejoin="round"/>
+<path d="M24 41 9.6 26.8C5.2 22.4 5.6 15.2 10.6 11.8c4.2-2.8 9.6-1.6 13.4 2.6 3.8-4.2 9.2-5.4 13.4-2.6 5 3.4 5.4 10.6 1 15z" fill="none" stroke="#FDFBF6" stroke-width="1.4" stroke-dasharray="2.2 2.6" stroke-linecap="round" transform="translate(24 24.5) scale(.78) translate(-24 -24.5)"/>
+<g fill="#C8553D"><ellipse cx="20.5" cy="9.5" rx="3.6" ry="2.3" transform="rotate(-25 20.5 9.5)"/><ellipse cx="27.5" cy="9.5" rx="3.6" ry="2.3" transform="rotate(25 27.5 9.5)"/></g>
+<circle cx="24" cy="10.6" r="1.9" fill="#A8432F"/>
+<circle cx="20.6" cy="24" r="1.2" fill="#14243B"/><circle cx="27.4" cy="24" r="1.2" fill="#14243B"/><path d="M22.0 26.6q2.0 1.6 4.0 0" fill="none" stroke="#14243B" stroke-width="1.3" stroke-linecap="round"/><circle cx="18.0" cy="26.2" r="1.7" fill="#EE8A6A" opacity=".55"/><circle cx="30.0" cy="26.2" r="1.7" fill="#EE8A6A" opacity=".55"/></symbol>
+</svg>
