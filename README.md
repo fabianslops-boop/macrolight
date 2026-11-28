@@ -9,7 +9,7 @@ Kalorien-, Makro- und Trinkzähler fürs Handy. Eine einzige HTML-Seite ohne Bui
 - Lebensmittelliste (je 100 g), eigene Einträge, „Wie gestern“
 - Trinkzähler mit 150, 200, 250, 330, 500, 750 und 1000 ml
 - Verlauf über 7 oder 30 Tage für Kalorien und Trinken, Gewichtskurve
-- Drei Stile: Klar (Standard, Navy auf Creme), Glas (Milchglas-Kacheln über weichen Farbflächen) und Weiß (deckende weiße Kacheln)
+- Vier Stile: Kräftig (Standard, farbige Karten auf Creme), Klar (ruhig, ohne Karten), Glas (Milchglas über Farbflächen) und Weiß (deckende weiße Kacheln)
 - Anpassbar: 17 Akzentfarben, 11 Hintergründe, Schrift, Schriftgröße, Ecken, Hell/Dunkel
 - Lässt sich als App zum Home-Bildschirm hinzufügen und funktioniert offline
 

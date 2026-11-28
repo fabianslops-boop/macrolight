@@ -198,7 +198,7 @@ html[data-grad="1"] #glow{display:block}
 .w-amount .unit{font-size:var(--t-body);letter-spacing:0;margin-left:4px}
 .w-goal{font-size:var(--t-footnote);color:var(--muted);margin-top:6px}
 .w-goal.done{color:var(--water)}
-.w-actions{display:flex;flex-wrap:nowrap;gap:6px;margin-top:12px}
+.w-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .pill{min-height:36px;padding:0 12px;flex:none;border-radius:999px;border:0;background:var(--sunk);color:var(--ink);font-size:var(--t-subhead);font-weight:500;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:6px;transition:background var(--dur),transform 120ms;position:relative}
 .pill::before{content:"";position:absolute;inset:-4px -2px}
 .pill:active{transform:scale(.96)}
@@ -416,6 +416,77 @@ details.calc[open]>summary svg{transform:rotate(90deg)}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,6px)}}
 .toast button{border:0;background:none;color:inherit;font-weight:600;padding:0;min-height:28px}
 
+/* ---------- parts every style has, kept quiet outside the rich style ---------- */
+.rich-only,.m-ic,.meal-ic{display:none}
+.m-left{font-size:var(--t-caption1);color:var(--muted)}
+.pill svg{width:15px;height:15px;color:var(--water);margin-left:-2px}
+.chart .area{display:none}
+
+/* ---------- rich style: colored cards on cream, the dial on a navy card ---------- */
+html[data-style="kraeftig"]{--card-shadow:0 1px 2px rgba(20,36,59,.06),0 10px 26px rgba(20,36,59,.08);--hero-bg:#14243B;--hero-ink:#F8F5ED;--gold:#E3B866;--coral:#EE8A6A;
+  --mc0:#D18B2B;--mc1:#3F8A63;--mc2:#4B5FA8;--mc3:#BF5679;--mcl0:#F0BE6E;--mcl1:#7CC59C;--mcl2:#9AA9E6;--mcl3:#EB9AB6}
+@media (prefers-color-scheme:dark){html[data-style="kraeftig"]:not([data-theme="light"]):not([data-look="light"]){--card-shadow:none;--hero-bg:#1C2C48;--mc0:#F0BE6E;--mc1:#7CC59C;--mc2:#9AA9E6;--mc3:#EB9AB6}}
+html[data-style="kraeftig"][data-look="dark"],html[data-style="kraeftig"][data-theme="dark"]:not([data-look="light"]){--card-shadow:none;--hero-bg:#1C2C48;--mc0:#F0BE6E;--mc1:#7CC59C;--mc2:#9AA9E6;--mc3:#EB9AB6}
+html[data-style="kraeftig"] .rich-only{display:block}
+html[data-style="kraeftig"] .instrument{display:grid;gap:12px;margin-top:14px}
+html[data-style="kraeftig"] .hero{background:var(--hero-bg);color:var(--hero-ink);border-radius:28px;padding:22px 18px 20px;box-shadow:var(--card-shadow)}
+html[data-style="kraeftig"] .hero .big{color:var(--hero-ink);font-weight:600;letter-spacing:-.04em}
+html[data-style="kraeftig"] .hero .big-label,html[data-style="kraeftig"] .hero .scale-legend{color:color-mix(in srgb,var(--hero-ink) 70%,transparent)}
+html[data-style="kraeftig"] .hero .scale-legend b{color:var(--hero-ink)}
+html[data-style="kraeftig"] .hero .dial .tk{stroke:color-mix(in srgb,var(--hero-ink) 18%,transparent)}
+html[data-style="kraeftig"] .hero .dial .tk.on{stroke:var(--gold)}
+html[data-style="kraeftig"] .hero.over .dial .tk.on{stroke:var(--coral)}
+html[data-style="kraeftig"] .hero .dial .pin circle{fill:var(--hero-bg);stroke:var(--gold)}
+html[data-style="kraeftig"] .hero.over .dial .pin circle{stroke:var(--coral)}
+html[data-style="kraeftig"] .hero.over .big{color:var(--coral)}
+.meal-dist{margin-top:18px}
+.mealbar{display:flex;gap:3px;height:10px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--hero-ink,#fff) 12%,transparent)}
+.mealbar i{display:block;min-width:4px;transition:flex 420ms var(--ease)}
+.meal-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;font-size:var(--t-caption1);color:color-mix(in srgb,var(--hero-ink,#fff) 72%,transparent)}
+.meal-legend span{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:5px;min-width:0;white-space:nowrap}
+.meal-legend b{grid-column:1 / -1;color:var(--hero-ink,#fff);font-weight:600;font-size:var(--t-subhead)}
+.meal-legend i{width:8px;height:8px;border-radius:50%}
+.mealbar .mc0,.meal-legend .mc0{background:var(--mcl0)} .mealbar .mc1,.meal-legend .mc1{background:var(--mcl1)}
+.mealbar .mc2,.meal-legend .mc2{background:var(--mcl2)} .mealbar .mc3,.meal-legend .mc3{background:var(--mcl3)}
+html[data-style="kraeftig"] .macros{gap:10px;padding:0;border:0}
+html[data-style="kraeftig"] .macro{background:color-mix(in srgb,var(--sc) 11%,var(--surface));border-radius:20px;padding:14px 12px 12px;gap:7px;box-shadow:var(--card-shadow)}
+html[data-style="kraeftig"] .macro .eyebrow{color:var(--ink);letter-spacing:.03em;flex-direction:column;align-items:flex-start;gap:8px;font-size:var(--t-caption2)}
+html[data-style="kraeftig"] .macro .eyebrow i{display:none}
+html[data-style="kraeftig"] .m-ic{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--sc);color:var(--surface);font-size:var(--t-caption1);font-weight:700;letter-spacing:0}
+html[data-style="kraeftig"] .macro .val{font-size:var(--t-title2);font-weight:600}
+html[data-style="kraeftig"] .macro .scale{--h:12px}
+html[data-style="kraeftig"] .m-left{color:color-mix(in srgb,var(--sc) 80%,var(--ink));font-weight:500}
+html[data-style="kraeftig"] .water{background:color-mix(in srgb,var(--water) 12%,var(--surface));border-radius:24px;padding:18px;border:0;box-shadow:var(--card-shadow)}
+html[data-style="kraeftig"] .water .eyebrow{color:var(--water)}
+html[data-style="kraeftig"] .vessel{width:54px;height:132px;background:var(--surface);border-color:color-mix(in srgb,var(--water) 45%,transparent)}
+html[data-style="kraeftig"] .vessel .lvl{background:color-mix(in srgb,var(--water) 42%,transparent);border-top-width:2px}
+html[data-style="kraeftig"] .w-amount{font-weight:600}
+html[data-style="kraeftig"] .water .pill{background:var(--surface);box-shadow:0 1px 2px rgba(20,36,59,.08)}
+html[data-style="kraeftig"] .log{padding-top:6px}
+html[data-style="kraeftig"] .meal{background:var(--surface);border-radius:22px;padding:14px 0 2px;box-shadow:var(--card-shadow);margin-bottom:12px}
+html[data-style="kraeftig"] .meal-head{padding:0 14px 8px;align-items:center}
+html[data-style="kraeftig"] .meal-head .eyebrow{display:flex;align-items:center;gap:10px;font-size:var(--t-subhead);text-transform:none;letter-spacing:-.01em;color:var(--ink);font-weight:600}
+html[data-style="kraeftig"] .meal-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:10px}
+html[data-style="kraeftig"] .meal-ic svg{width:18px;height:18px}
+html[data-style="kraeftig"] .meal-ic.mc0{background:color-mix(in srgb,var(--mc0) 16%,var(--surface));color:var(--mc0)}
+html[data-style="kraeftig"] .meal-ic.mc1{background:color-mix(in srgb,var(--mc1) 16%,var(--surface));color:var(--mc1)}
+html[data-style="kraeftig"] .meal-ic.mc2{background:color-mix(in srgb,var(--mc2) 16%,var(--surface));color:var(--mc2)}
+html[data-style="kraeftig"] .meal-ic.mc3{background:color-mix(in srgb,var(--mc3) 16%,var(--surface));color:var(--mc3)}
+html[data-style="kraeftig"] .meal-head .kc{background:var(--sunk);color:var(--ink);font-weight:600;padding:4px 10px;border-radius:999px}
+html[data-style="kraeftig"] .meal .group{background:none;border-radius:0;box-shadow:none}
+html[data-style="kraeftig"] .meal .empty-add{border:0;background:none}
+html[data-style="kraeftig"] .h-section{background:var(--surface);border-radius:24px;padding:20px;margin-top:12px;border:0;box-shadow:var(--card-shadow)}
+html[data-style="kraeftig"] .h-figure{font-weight:600}
+html[data-style="kraeftig"] .chart .area{display:block;fill:var(--accent);opacity:.1}
+html[data-style="kraeftig"] .chart .line{stroke-width:2.4}
+html[data-style="kraeftig"] .chart .dash{stroke-width:2.4}
+html[data-style="kraeftig"] .group{box-shadow:var(--card-shadow);border-radius:20px}
+html[data-style="kraeftig"] .weight-entry{box-shadow:var(--card-shadow)}
+html[data-style="kraeftig"] .dock{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-float)}
+html[data-style="kraeftig"] .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+html[data-style="kraeftig"] .tab[aria-selected="true"] svg{color:var(--accent-ink);fill:none}
+html[data-style="kraeftig"] .cam-fab{background:var(--surface);border:1px solid var(--line)}
+
 /* ---------- store layout (store and glass): two-tone headlines, large tiles, pill buttons ---------- */
 html:is([data-style="store"],[data-style="glas"]){--tile-shadow:2px 4px 12px rgba(0,0,0,.08);--signal:#B64400}
 @media (prefers-color-scheme:dark){html:is([data-style="store"],[data-style="glas"]):not([data-theme="light"]):not([data-look="light"]){--tile-shadow:none;--signal:#FF9F0A}}
@@ -532,7 +603,7 @@ window.KB=(function(){
     standard:{name:"Bricolage & Figtree",d:'"Bricolage Grotesque",system-ui,sans-serif',b:'"Figtree",system-ui,sans-serif',css:"family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,700&family=Figtree:wght@400;500;600"},
     technisch:{name:"JetBrains Mono & Plex",d:'"JetBrains Mono",ui-monospace,monospace',b:'"IBM Plex Sans",system-ui,sans-serif',css:"family=JetBrains+Mono:wght@300;500&family=IBM+Plex+Sans:wght@400;500;600"}};
   // v2 = Calm Precision; older saved looks are reset once so the new design shows up
-  var DEF_LOOK={v:6,theme:"system",accent:"navy",bg:"creme",style:"klar",font:"system",size:"normal",radius:"weich",grad:false};
+  var DEF_LOOK={v:7,theme:"system",accent:"navy",bg:"creme",style:"kraeftig",font:"system",size:"normal",radius:"weich",grad:false};
   var loaded={};
   function ensureFont(k){var f=FONTS[k];if(!f||!f.css||loaded[k])return;loaded[k]=1;var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?"+f.css+"&display=swap";document.head.appendChild(l)}
   function hexToRgb(h){h=h.replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");var n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]}
@@ -544,8 +615,10 @@ window.KB=(function(){
   function forLight(hex){var x=toHsl(hexToRgb(hex));return rgbToHex(fromHsl(x[0],Math.min(x[1],.4),Math.min(x[2],.4)))}
   function forDark(hex){var x=toHsl(hexToRgb(hex));return rgbToHex(fromHsl(x[0],Math.min(x[1],.4),Math.max(x[2],.68)))}
   function resolveAccent(a){if(a&&a.charAt(0)==="#")return{l:forLight(a),d:forDark(a)};for(var i=0;i<ACCENTS.length;i++)if(ACCENTS[i].id===a)return ACCENTS[i];return ACCENTS[0]}
-  // v6 = the Macrolight brand (navy on cream); earlier looks switch to it once and keep theme, size and corners
+  // v7 = the rich style on the brand colors; v6 looks keep their colors and switch style once,
+  // older looks reset and keep only theme, size and corners
   function migrate(look){look=look||{};if(look.v===DEF_LOOK.v)return Object.assign({},DEF_LOOK,look);
+    if(look.v===6)return Object.assign({},DEF_LOOK,look,{v:DEF_LOOK.v,style:"kraeftig"});
     return Object.assign({},DEF_LOOK,{theme:look.theme||DEF_LOOK.theme,size:look.size||DEF_LOOK.size,radius:look.radius||DEF_LOOK.radius})}
   // color fields for the glass style: from the background when it has its own, otherwise from the accent
   function meshFor(b,a){if(b.mesh)return b.mesh;var x=toHsl(hexToRgb(a.l)),hs=[x[0],(x[0]+.94)%1,(x[0]+.06)%1];
@@ -556,7 +629,7 @@ window.KB=(function(){
     var b=BGS[L.bg]||BGS.warm;["bg","surface","sunk","line"].forEach(function(k,i){s.setProperty("--"+k+"-l",b.l[i]);s.setProperty("--"+k+"-d",b.d[i])});
     if(L.theme==="light"||L.theme==="dark")r.setAttribute("data-look",L.theme);else r.removeAttribute("data-look");
     if(L.grad)r.setAttribute("data-grad","1");else r.removeAttribute("data-grad");
-    r.setAttribute("data-style",L.style==="klar"||L.style==="glas"?L.style:"store");
+    r.setAttribute("data-style",["klar","glas","kraeftig"].includes(L.style)?L.style:"store");
     var m=meshFor(b,a);[0,1,2].forEach(function(i){s.setProperty("--m"+(i+1)+"-l",m.l[i]);s.setProperty("--m"+(i+1)+"-d",m.d[i])});
     s.setProperty("--r",{eckig:"4px",weich:"14px",rund:"22px"}[L.radius]||"14px");
     s.setProperty("--r-sm",{eckig:"3px",weich:"10px",rund:"16px"}[L.radius]||"10px");
@@ -590,12 +663,13 @@ window.KB=(function(){
         <div class="dial"><svg id="dialSvg" viewBox="0 0 300 222" role="img"></svg>
           <div class="dial-center"><span class="big" id="leftNum">2.000</span><span class="big-label" id="leftLabel">kcal übrig</span></div></div>
         <div class="scale-legend dial-legend num"><span><b id="eatenNum">0</b> gegessen</span><span>Ziel <b id="goalNum">2.000</b> kcal</span></div>
+        <div class="rich-only meal-dist"><div class="mealbar" id="mealBar"></div><div class="meal-legend num" id="mealLegend"></div></div>
       </section>
 
       <section class="macros" id="macroBox" aria-label="Makronährstoffe">
-        <div class="macro m-p"><span class="eyebrow"><i></i>Eiweiß</span><span class="val" id="pVal">0</span><div class="scale" id="pScale"><div class="ticks"></div><div class="fill"></div></div></div>
-        <div class="macro m-c"><span class="eyebrow"><i></i>Kohlenhydr.</span><span class="val" id="cVal">0</span><div class="scale" id="cScale"><div class="ticks"></div><div class="fill"></div></div></div>
-        <div class="macro m-f"><span class="eyebrow"><i></i>Fett</span><span class="val" id="fVal">0</span><div class="scale" id="fScale"><div class="ticks"></div><div class="fill"></div></div></div>
+        <div class="macro m-p"><span class="eyebrow"><i></i><span class="m-ic" aria-hidden="true">E</span>Eiweiß</span><span class="val" id="pVal">0</span><div class="scale" id="pScale"><div class="ticks"></div><div class="fill"></div></div><span class="m-left num" id="pLeft"></span></div>
+        <div class="macro m-c"><span class="eyebrow"><i></i><span class="m-ic" aria-hidden="true">K</span>Kohlenhydr.</span><span class="val" id="cVal">0</span><div class="scale" id="cScale"><div class="ticks"></div><div class="fill"></div></div><span class="m-left num" id="cLeft"></span></div>
+        <div class="macro m-f"><span class="eyebrow"><i></i><span class="m-ic" aria-hidden="true">F</span>Fett</span><span class="val" id="fVal">0</span><div class="scale" id="fScale"><div class="ticks"></div><div class="fill"></div></div><span class="m-left num" id="fLeft"></span></div>
       </section>
 
       <section class="water" id="waterCard" aria-label="Trinken">
@@ -710,7 +784,11 @@ const ICON={
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   chev:'<path d="M9 5l7 7-7 7"/>',
   cam:'<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/>',
-  gal:'<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 15l-4.5-4.5L7 19"/>'};
+  gal:'<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 15l-4.5-4.5L7 19"/>',
+  sunrise:'<path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 5v3M5.5 9.5l1.8 1.8M18.5 9.5l-1.8 1.8"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  moon:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+  apple:'<path d="M12 8c-1.5-1.2-5-1.6-6.2 1.6-1.2 3.3.8 8.4 3.4 9.3 1.2.4 2-.4 2.8-.4s1.6.8 2.8.4c2.6-.9 4.6-6 3.4-9.3C17 6.4 13.5 6.8 12 8z"/><path d="M12 8c0-2 1-3.5 3-4"/>'};
 const LOGO_SVG='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M18 22C38 22 50 35 58 50L49.5 80C45 68 39 56 31 47V66C31 73 26 78 18 79Z"/><path fill="currentColor" opacity=".72" d="M82 22V79C74 78 69 73 69 66V51C59 55 52 65 49.5 80C47.5 56 60 30 82 22Z"/></svg>';
 const svgI=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+ICON[k]+'</svg>';
 const PRESETS=[{ml:150,name:"Tasse",i:"cup"},{ml:200,name:"Kl. Glas",i:"glass"},{ml:250,name:"Glas",i:"glass"},{ml:330,name:"Dose",i:"can"},
@@ -895,7 +973,12 @@ function renderToday(){
   [["p","pVal","pScale"],["c","cVal","cScale"],["f","fVal","fScale"]].forEach(([k,v,s])=>{
     $(v).innerHTML=nf.format(tot[k])+' <small>/ '+nf.format(S[k])+' g</small>';
     setScale($(s),tot[k]/Math.max(S[k],1),false);
+    const rest=Math.round(S[k]-tot[k]);$(k+"Left").textContent=rest>0?"noch "+nf.format(rest)+" g":"Ziel erreicht";
   });
+  // how the day's calories split across the meals
+  const share=MEALS.map((m,i)=>({i,k:sum(list.filter(e=>e.meal===m.id)).k}));
+  $("mealBar").innerHTML=tot.k>0?share.filter(x=>x.k>0).map(x=>'<i class="mc'+x.i+'" style="flex:'+x.k+'"></i>').join(""):'';
+  $("mealLegend").innerHTML=share.map(x=>'<span><i class="mc'+x.i+'"></i>'+MEALS[x.i].short+'<b>'+nf.format(x.k)+'</b></span>').join("");
   // water
   $("waterCard").hidden=!S.show.water;
   const w=waterSum(d),wr=Math.min(w/Math.max(S.water,1),1);
@@ -905,14 +988,14 @@ function renderToday(){
   tween($("wNow"),w,v=>nf.format(v));
   $("wGoal").textContent=w>=S.water?"Tagesziel von "+nf.format(S.water)+" ml erreicht":"von "+nf.format(S.water)+" ml";
   $("wGoal").classList.toggle("done",w>=S.water);
-  $("wQuick").innerHTML=QUICK.map(ml=>'<button class="pill" data-water="'+ml+'" aria-label="'+ml+' ml hinzufügen">+'+ml+'</button>').join("")+
+  $("wQuick").innerHTML=QUICK.map(ml=>'<button class="pill" data-water="'+ml+'" aria-label="'+ml+' ml hinzufügen">'+svgI(iconForMl(ml))+ml+'</button>').join("")+
     '<button class="pill quiet" data-water-more aria-label="Andere Menge">'+svgI("more")+'</button>';
   $("wUndo").disabled=!o.water.length;
   // meals
   const y=day(addDays(d,-1)).entries;
   $("meals").innerHTML='<h2 class="sentence-h store-only">Tagebuch. <span>'+(list.length?(n=>n===1?"1 Eintrag":n+" Einträge")(list.length)+", "+nf.format(tot.k)+" kcal.":"Was gibt es heute?")+'</span></h2>'+MEALS.map(m=>{
     const es=list.filter(e=>e.meal===m.id).sort((a,b)=>(a.t||0)-(b.t||0)),mk=sum(es).k,ye=y.filter(e=>e.meal===m.id);
-    const head='<div class="meal-head"><span class="eyebrow">'+m.label+'</span>'+(es.length?'<span class="kc">'+nf.format(mk)+' kcal</span>':'')+'</div>';
+    const mi=MEALS.indexOf(m),head='<div class="meal-head"><span class="eyebrow"><span class="meal-ic mc'+mi+'" aria-hidden="true">'+svgI(["sunrise","sun","moon","apple"][mi])+'</span>'+m.label+'</span>'+(es.length?'<span class="kc">'+nf.format(mk)+' kcal</span>':'')+'</div>';
     if(!es.length)return '<div class="meal">'+head+'<div class="group empty-add"><button class="add-row" data-add="'+m.id+'">'+svgI("plus")+'<span>Hinzufügen</span>'+
       (ye.length?'</button><button class="add-row" data-copy="'+m.id+'" style="color:var(--muted)">'+svgI("undo")+'<span style="color:var(--muted)">Wie gestern · '+nf.format(sum(ye).k)+' kcal</span></button>':'</button>')+'</div></div>';
     return '<div class="meal">'+head+'<div class="group">'+es.map(e=>'<div class="row'+(state.flash===e.id?" flash":"")+'"><span class="row-time"'+(e.t>1e12?'>'+new Date(e.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):' hidden>')+'</span><button class="row-main" data-edit="'+esc(e.id)+'"><div class="row-title">'+esc(e.name)+'</div><div class="row-sub">'+
@@ -931,7 +1014,7 @@ function lineChart(svg,days,vals,goal,opts){
   days.forEach((d,i)=>{const dt=parseIso(d),major=n<=7||dt.getDay()===1;s+='<line class="t'+(major?" major":"")+'" x1="'+x(i).toFixed(1)+'" x2="'+x(i).toFixed(1)+'" y1="'+(base+10)+'" y2="'+(base+(major?18:14))+'"/>'});
   if(goal){const gy=y(goal).toFixed(1);s+='<line class="goal" x1="0" x2="'+W+'" y1="'+gy+'" y2="'+gy+'"/><text x="'+W+'" y="'+(+gy-5)+'" text-anchor="end">Ziel</text>'}
   // the line, broken where a day has nothing logged
-  let seg=[];const flush=()=>{if(seg.length>1)s+='<polyline class="line" points="'+seg.join(" ")+'"/>';seg=[]};
+  let seg=[];const flush=()=>{if(seg.length>1)s+='<polygon class="area" points="'+seg[0].split(",")[0]+','+base+' '+seg.join(" ")+' '+seg[seg.length-1].split(",")[0]+','+base+'"/><polyline class="line" points="'+seg.join(" ")+'"/>';seg=[]};
   vals.forEach((v,i)=>{if(v>0)seg.push(x(i).toFixed(1)+","+y(v).toFixed(1));else flush()});flush();
   const sel=state.hSel&&days.includes(state.hSel)?state.hSel:[...days].reverse().find((d,i)=>vals[n-1-i]>0);
   vals.forEach((v,i)=>{if(v>0)s+='<circle class="dot'+(v>goal&&opts.overMark?" over":"")+(days[i]===sel?" sel":"")+'" cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="'+(days[i]===sel?4:(n>7?2:3))+'"/>'});
@@ -1026,7 +1109,7 @@ function renderMe(){
   '<p class="p-note">Nach Mifflin-St Jeor. Eiweiß 2 g je kg, Fett 30 %, Rest Kohlenhydrate, Trinken 35 ml je kg. Richtwerte, keine ärztliche Beratung.</p></section>'+
 
   '<section class="p-sec"><span class="eyebrow">Darstellung</span><div class="group">'+
-    '<div class="block"><span class="lab">Stil</span>'+segHTML([["glas","Glas"],["store","Weiß"],["klar","Klar"]],L.style,'data-lk="style" data-val')+'</div>'+
+    '<div class="block"><span class="lab">Stil</span>'+segHTML([["kraeftig","Kräftig"],["klar","Klar"],["glas","Glas"],["store","Weiß"]],L.style,'data-lk="style" data-val')+'</div>'+
     '<div class="block"><span class="lab">Erscheinungsbild</span>'+segHTML([["system","Automatisch"],["light","Hell"],["dark","Dunkel"]],L.theme,'data-lk="theme" data-val')+'</div>'+
     '<div class="block"><span class="lab">Akzentfarbe</span><div class="swatches">'+KB.ACCENTS.map(a=>'<button class="sw" data-lk="accent" data-val="'+a.id+'" aria-pressed="'+(L.accent===a.id)+'" aria-label="'+a.name+'" title="'+a.name+'"><i style="background:linear-gradient(135deg,'+a.l+' 50%,'+a.d+' 50%)"></i></button>').join("")+
       '<label class="sw custom" aria-pressed="'+isCustom+'" title="Eigene Farbe"><i'+(isCustom?' style="background:'+esc(L.accent)+'"':'')+'></i><input type="color" id="customColor" aria-label="Eigene Akzentfarbe" value="'+(isCustom?esc(L.accent):"#536B57")+'"></label></div></div>'+
@@ -1034,7 +1117,7 @@ function renderMe(){
     (L.style==="klar"?'<div class="field-row"><span class="lab">Sanfter Farbschein</span><button class="switch" role="switch" data-look-toggle="grad" aria-checked="'+!!L.grad+'" aria-label="Sanfter Farbschein"></button></div>':'')+
     '<div class="block"><span class="lab">Schriftgröße</span>'+segHTML([["klein","Klein"],["normal","Normal"],["gross","Groß"],["xl","Sehr groß"]],L.size,'data-lk="size" data-val')+'</div>'+
     '<div class="block"><span class="lab">Ecken</span>'+segHTML([["eckig","Eckig"],["weich","Weich"],["rund","Rund"]],L.radius,'data-lk="radius" data-val')+'</div>'+
-  '</div><p class="p-note">„Glas“ legt die Kacheln als Milchglas über weiche Farbflächen, die Farben kommen vom Hintergrund oder von deiner Akzentfarbe. „Weiß“ zeigt deckende weiße Kacheln. Ohne eigene Farben nimmt der Hintergrund Töne deiner Akzentfarbe. „Automatisch“ folgt deinem Gerät. Die Schriftgröße folgt zusätzlich der Textgröße deines iPhones.</p></section>'+
+  '</div><p class="p-note">„Kräftig“ zeigt farbige Karten auf Creme, „Klar“ die ruhige Fassung ohne Karten. „Glas“ legt die Kacheln als Milchglas über weiche Farbflächen, die Farben kommen vom Hintergrund oder von deiner Akzentfarbe. „Weiß“ zeigt deckende weiße Kacheln. Ohne eigene Farben nimmt der Hintergrund Töne deiner Akzentfarbe. „Automatisch“ folgt deinem Gerät. Die Schriftgröße folgt zusätzlich der Textgröße deines iPhones.</p></section>'+
 
   '<section class="p-sec"><span class="eyebrow">Schrift</span><div class="group">'+Object.keys(KB.FONTS).map(k=>{const f=KB.FONTS[k];
     return '<button class="fontopt" data-lk="font" data-val="'+k+'" aria-pressed="'+(L.font===k)+'"><span><span class="fn1 num" style="font-family:'+esc(f.d)+'">1.840 kcal</span><span class="fn2" style="font-family:'+esc(f.b)+'">'+esc(f.name)+'</span></span><span class="chk">'+svgI("check")+'</span></button>'}).join("")+'</div></section>'+
