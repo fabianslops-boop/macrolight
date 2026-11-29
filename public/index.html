@@ -485,7 +485,8 @@ html[data-xmas="1"] .add-fab>svg:not(.xmas-hat){transform:translateY(6px)}
 .m-name{overflow:hidden;text-overflow:ellipsis}
 .macro{container-type:inline-size}
 .m-short{display:none}
-@container (max-width:96px){.m-long{display:none}.m-short{display:inline}}
+@container (max-width:95px){html:not([data-style="kraeftig"]) .m-long{display:none}html:not([data-style="kraeftig"]) .m-short{display:inline}}
+@container (max-width:81px){html[data-style="kraeftig"] .m-long{display:none}html[data-style="kraeftig"] .m-short{display:inline}}
 .pill svg{width:15px;height:15px;color:var(--water);margin-left:-2px}
 .chart .area{display:none}
 
@@ -516,8 +517,9 @@ html[data-style="kraeftig"] .hero.over .big{color:var(--coral)}
 .mealbar .mc0,.meal-legend .mc0{background:var(--mcl0)} .mealbar .mc1,.meal-legend .mc1{background:var(--mcl1)}
 .mealbar .mc2,.meal-legend .mc2{background:var(--mcl2)} .mealbar .mc3,.meal-legend .mc3{background:var(--mcl3)}
 html[data-style="kraeftig"] .macros{gap:10px;padding:0;border:0}
-html[data-style="kraeftig"] .macro{background:var(--surface);border-radius:calc(20px * var(--rk,1));padding:14px 12px 12px;gap:7px;box-shadow:var(--card-shadow)}
-html[data-style="kraeftig"] .macro .eyebrow{color:var(--ink)}
+html[data-style="kraeftig"] .macro{background:var(--surface);border-radius:calc(20px * var(--rk,1));padding:14px 10px 12px 11px;gap:7px;box-shadow:var(--card-shadow)}
+html[data-style="kraeftig"] .macro .eyebrow{color:var(--ink);letter-spacing:-.01em}
+html[data-style="kraeftig"] .macro .eyebrow i{display:none}
 html[data-style="kraeftig"] .macro .val{font-size:var(--t-title2);font-weight:600}
 html[data-style="kraeftig"] .macro .scale{--h:12px}
 html[data-style="kraeftig"] .m-left{color:color-mix(in srgb,var(--sc) 80%,var(--ink));font-weight:500}
