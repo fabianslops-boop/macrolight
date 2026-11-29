@@ -348,7 +348,8 @@ details.calc[open]>summary svg{transform:rotate(90deg)}
 .grab{width:36px;height:5px;border-radius:3px;background:var(--tick);margin:7px auto 0;flex:none;touch-action:none;cursor:grab}
 .sheet-head{display:grid;grid-template-columns:var(--hit) 1fr var(--hit);align-items:center;gap:6px;padding:4px 10px 6px;flex:none;touch-action:none}
 .sheet-head h3{margin:0;text-align:center;font-size:var(--t-body);font-weight:600;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sheet-body{overflow-y:auto;padding:6px 20px 22px;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch}
+.sheet.tall{height:min(94%,860px)}
+.sheet-body{flex:1;overflow-y:auto;padding:6px 20px 22px;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch}
 .sheet-body>*{flex-shrink:0}
 .search{display:flex;align-items:center;gap:8px;background:var(--sunk);border-radius:10px;padding:0 12px;min-height:40px}
 .search svg{width:17px;height:17px;color:var(--muted);flex:none}
@@ -1348,11 +1349,13 @@ function closeSheet(){stopScan();$("overlay").hidden=true;sheet.picking=false;co
 const mealSeg=(active,attr)=>segHTML(MEALS.map(m=>[m.id,m.short]),active,attr||"data-meal");
 function drawSheet(){
   stopScan();
+  // one fixed height for everything you add or edit, so switching tabs never makes the sheet jump; only the small water sheet sizes to fit
+  document.querySelector(".sheet").classList.toggle("tall",sheet.view!=="water");
   const b=$("sheetBody");$("sheetBack").style.visibility=sheet.stack.length?"visible":"hidden";
   if(sheet.view==="add"){
     const pk=sheet.picking;
     $("sheetTitle").textContent=pk?"Zutat hinzufügen":"Eintragen";
-    const tabs=pk?[["food","Suchen"],["own","Eigene"]]:[["food","Suchen"],["dishes","Gerichte"],["own","Eigener"]];if(sample&&!pk)tabs.push(["ai",imageCaps?"Foto & KI":"KI"]);
+    const tabs=pk?[["food","Suchen"],["own","Manuell"]]:[["food","Suchen"],["dishes","Gerichte"],["own","Manuell"]];if(sample&&!pk)tabs.push(["ai",imageCaps?"Foto & KI":"KI"]);
     if((sheet.tab==="ai"&&(!sample||pk))||(sheet.tab==="dishes"&&pk))sheet.tab="food";
     let h=(pk?'':mealSeg(sheet.meal))+'<div class="ttabs" role="tablist">'+tabs.map(x=>'<button role="tab" data-tab="'+x[0]+'" aria-selected="'+(sheet.tab===x[0])+'">'+x[1]+'</button>').join("")+'</div>';
     if(sheet.tab==="food"){
@@ -1492,7 +1495,7 @@ function drawFoods(){
   if(fs.length)secs.push(["Lebensmittel",fs.map(f=>row('data-food="'+esc(f.name)+'"',f.name,"1 "+f.pl+" = "+f.pg+" g",nf.format(f.k)+" / 100 g")).join("")]);
   let h=(!q&&!favs().length?'<p class="tip">'+svgI("star")+'Merk dir Lebensmittel mit dem Stern als Favorit. Sie stehen dann hier ganz oben.</p>':'')+
     secs.map((x,i)=>'<div'+(i?' style="margin-top:16px"':'')+'><div class="list-label">'+x[0]+'</div><div class="group">'+x[1]+'</div></div>').join("");
-  if(!secs.length)h='<p class="note" style="text-align:center;padding:24px 0">Nichts gefunden. Trag es unter „Eigener“ ein'+(sample?' oder lass Claude schätzen':'')+'.</p>';
+  if(!secs.length)h='<p class="note" style="text-align:center;padding:24px 0">Nichts gefunden. Trag es unter „Manuell“ ein'+(sample?' oder lass Claude schätzen':'')+'.</p>';
   box.innerHTML=h;
 }
 const toItem=x=>{const g=Math.max(0,Math.round(num(x.gramm))),it={name:String(x.name||"Unbekannt").slice(0,60),menge:String(x.menge||"").slice(0,40),kcal:Math.max(0,Math.round(num(x.kcal))),p:Math.max(0,num(x.protein)),c:Math.max(0,num(x.kohlenhydrate)),f:Math.max(0,num(x.fett)),g,on:true};
