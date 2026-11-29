@@ -146,13 +146,13 @@ html,body{overscroll-behavior-x:none}
 
 /* ---------- THE SCALE (signature) ---------- */
 .scale{position:relative;height:var(--h,24px)}
-.scale .ticks,.scale .fill{position:absolute;inset:0;
-  background:
-    linear-gradient(to right,var(--c) 0 1.5px,transparent 1.5px) 0 100% / calc(100% / var(--n)) 46% repeat-x,
-    linear-gradient(to right,var(--c) 0 1.5px,transparent 1.5px) 0 100% / calc(100% / var(--n) * var(--major,5)) 100% repeat-x}
+/* the scale is drawn as an SVG with exactly even spacing: a repeated background tile of 1/20 of the width
+   gets rounded to whole pixels differently per tile, which made the marks uneven */
+.scale .ticks,.scale .fill{position:absolute;inset:0}
+.scale svg{display:block;width:100%;height:100%;overflow:visible}
+.scale line{stroke:var(--c);stroke-width:1.5px;vector-effect:non-scaling-stroke}
 .scale .ticks{--c:var(--tick)}
 .scale .fill{--c:var(--sc,var(--accent));clip-path:inset(0 100% 0 0);transition:clip-path 420ms var(--ease)}
-.scale::after{content:"";position:absolute;right:0;bottom:0;width:1.5px;height:100%;background:var(--tick)}
 .scale .mark{position:absolute;bottom:-5px;top:-7px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);left:0;transition:left 420ms var(--ease)}
 .scale.over .fill{--c:var(--over)}
 
@@ -1019,9 +1019,13 @@ function tween(el,to,fmt){
   const t0=performance.now(),d=320,run=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(k<1&&el.dataset.v==to)requestAnimationFrame(run)};
   requestAnimationFrame(run);
 }
+// 20 even steps, long marks at the start, the middle and the end
+const SCALE_SVG=(()=>{let l="";for(let i=0;i<=20;i++){const major=i%10===0;l+='<line x1="'+i*10+'" x2="'+i*10+'" y1="'+(major?0:5.4)+'" y2="10"/>'}
+  return '<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true">'+l+'</svg>'})();
+document.querySelectorAll(".scale .ticks,.scale .fill").forEach(x=>{x.innerHTML=SCALE_SVG});
 function setScale(el,ratio,over){
   const p=Math.max(0,Math.min(1,ratio))*100;
-  el.querySelector(".fill").style.clipPath="inset(0 "+(100-p).toFixed(2)+"% 0 0)";
+  el.querySelector(".fill").style.clipPath="inset(-2px "+(100-p).toFixed(2)+"% -2px -2px)";
   const m=el.querySelector(".mark");if(m)m.style.left=p.toFixed(2)+"%";
   el.classList.toggle("over",!!over);
 }
