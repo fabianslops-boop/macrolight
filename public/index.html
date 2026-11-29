@@ -103,7 +103,11 @@ html{font-size:17px;scrollbar-gutter:stable}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:var(--t-body);line-height:1.35;letter-spacing:-.01em;
   padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));
   -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;font-feature-settings:"tnum" 0}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:max(env(safe-area-inset-top,0px),var(--top-cover,0px));z-index:10;background:var(--bg)}
+:root{padding-top:max(env(safe-area-inset-top,0px),var(--top-cover,0px))}
+html{scroll-padding-top:max(env(safe-area-inset-top,0px),var(--top-cover,0px))}
+html.ios-browser{--top-cover:50px}
+html.ios-browser body::before{box-shadow:0 6px 10px var(--bg)}
 ::placeholder{color:var(--muted);opacity:1}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -255,6 +259,23 @@ html,body{overscroll-behavior-x:none}
 .dock.dragging .dock-thumb{transition:width 200ms var(--ease);transform-origin:center}
 .dock.dragging .dock-thumb{scale:1.06}
 .dock.ready .tab[aria-selected="true"]{background:none!important;box-shadow:none!important}
+/* the bar: fixed to the bottom edge, full width, solid, so the page disappears underneath it.
+   Heute · Verlauf · + · Foto/Scannen · Profil; the nav keeps its tab semantics but lays its tabs into the bar's grid */
+.dock-wrap{bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,96px);justify-content:center;align-items:center;gap:0;
+  padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px));
+  pointer-events:auto;touch-action:none;background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
+  border-top:1px solid var(--line)}
+.dock-wrap .dock{display:contents}
+.dock-wrap .tab{width:100%;min-width:0;height:52px;padding:0}
+.dock-wrap .tab[data-view="today"]{order:1}.dock-wrap .tab[data-view="history"]{order:2}.dock-wrap #fab{order:3}.dock-wrap .cam-fab{order:4}.dock-wrap .tab[data-view="me"]{order:5}
+.dock-wrap .dock-thumb{bottom:auto}
+.dock-wrap .add-fab{width:52px;height:52px;justify-self:center}
+.dock-wrap .cam-fab{width:100%;height:52px;border-radius:var(--r-pill,999px);background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--t-caption2);font-weight:500;letter-spacing:.01em}
+.dock-wrap .cam-fab svg{width:21px;height:21px;color:var(--muted)}
+html[data-style="kraeftig"] .dock-wrap{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-style="glas"] .dock-wrap{background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border-top-color:var(--glass-line)}
+@media (prefers-reduced-transparency:reduce){.dock-wrap{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 .seg{touch-action:pan-y}
 .seg.dragging .seg-thumb{scale:1.04}
 /* pressed state: things give a little under the finger */
@@ -498,8 +519,8 @@ html[data-xmas="1"] .xmas-baubles{display:block}
 .xmas-inline{width:.9em;height:.9em;vertical-align:-.06em;margin-left:.2em}
 .xmas-flake{width:15px;height:15px;vertical-align:-3px;margin-left:6px}
 .add-fab{position:relative}
-.add-fab svg.xmas-hat{position:absolute;left:-12px;top:-42px;width:86px;height:72px;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
-html[data-xmas="1"] .add-fab>svg:not(.xmas-hat){transform:translateY(6px)}
+.add-fab svg.xmas-hat{position:absolute;left:-10.8px;top:-37.7px;width:77px;height:64.6px;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+html[data-xmas="1"] .add-fab>svg:not(.xmas-hat){transform:translateY(5px)}
 
 /* ---------- parts every style has, kept quiet outside the rich style ---------- */
 .rich-only,.m-ic,.meal-ic{display:none}
@@ -730,6 +751,8 @@ window.KB=(function(){
   function loadAllFonts(){Object.keys(FONTS).forEach(ensureFont)}
   return{ACCENTS:ACCENTS,BGS:BGS,FONTS:FONTS,DEF_LOOK:DEF_LOOK,applyLook:applyLook,loadAllFonts:loadAllFonts,migrate:migrate,meshFor:meshFor,resolveAccent:resolveAccent};
 })();
+// Safari 26 on iPhone (not the home-screen app, not inside Claude) draws the page under the status bar
+(function(){try{var u=navigator.userAgent,v=/Version\/(\d+)/.exec(u);if(/iPhone|iPod/.test(u)&&v&&+v[1]>=26&&!navigator.standalone&&window.top===window&&!matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("ios-browser")}catch(e){}})();
 (function(){var c=null;try{c=JSON.parse(localStorage.getItem("kalorienbuch-look")||"null")}catch(e){}KB.applyLook(c||{})})();
 </script>
 </head>
@@ -820,7 +843,8 @@ window.KB=(function(){
     <button class="tab" role="tab" data-view="history" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l4.5-5 4 3L20 6"/><path d="M4 20h16"/></svg>Verlauf</button>
     <button class="tab" role="tab" data-view="me" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 19.5c1.2-3.3 3.6-5 6.5-5s5.3 1.7 6.5 5"/></svg>Profil</button>
   </nav>
-  <button class="cam-fab" id="fabCam" aria-label="Essen fotografieren" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
+  <button class="cam-fab" id="fabCam" aria-label="Essen fotografieren" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg><span>Foto</span></button>
+  <button class="cam-fab" id="fabScan" aria-label="Strichcode scannen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 8.5v7M11 8.5v7M13.5 8.5v7M16 8.5v7"/></svg><span>Scannen</span></button>
   <button class="add-fab" id="fab" aria-label="Lebensmittel eintragen"><svg class="xmas xmas-hat" viewBox="-12 -42 86 72" aria-hidden="true"><g transform="rotate(7 29 15)"><path d="M-1 15C-1 -6 20 -26 56 -31C62 -32 66 -28 63 -23C56 -12 57 0 59 15Z" fill="#C8102E"/><path d="M47 15C49 2 50 -12 58 -26C61 -27 63 -25 63 -23C56 -12 57 0 59 15Z" fill="#A30D25" opacity=".55"/><circle cx="63" cy="-27" r="7" fill="#FBF6EC" stroke="#A30D25" stroke-width="1.4"/><rect x="-5" y="8" width="68" height="14" rx="7" fill="#FBF6EC" stroke="#A30D25" stroke-width="1.4"/></g></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <input type="file" id="camIn" class="vh" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
@@ -1002,7 +1026,7 @@ async function connect(){
 function applyImageCaps(){
   const acc=imageCaps&&imageCaps.mediaTypes&&imageCaps.mediaTypes.length?imageCaps.mediaTypes.join(","):"image/*";
   $("camIn").accept=acc;$("galIn").accept=acc;
-  $("fabCam").hidden=!imageCaps;
+  $("fabCam").hidden=!imageCaps;$("fabScan").hidden=!!imageCaps||!canScan();requestAnimationFrame(placeThumb);
 }
 
 // ---------- calc ----------
@@ -1276,7 +1300,7 @@ function haptic(kind){
 const VIEWS=["today","history","me"];
 function placeThumb(){
   const dock=document.querySelector(".dock"),th=dock&&dock.querySelector(".dock-thumb"),t=dock&&dock.querySelector('.tab[aria-selected="true"]');if(!t||dock.classList.contains("dragging"))return;
-  th.style.width=t.offsetWidth+"px";th.style.transform="translateX("+t.offsetLeft+"px)";dock.classList.add("ready");
+  th.style.width=(t.offsetWidth-8)+"px";th.style.top=t.offsetTop+"px";th.style.height=t.offsetHeight+"px";th.style.transform="translateX("+(t.offsetLeft+4)+"px)";dock.classList.add("ready");
 }
 function showView(v,animate,dir){
   const was=state.view;state.view=v;try{localStorage.setItem("kalorienbuch-view",v)}catch(e){}
@@ -1608,6 +1632,7 @@ $("prevDay").onclick=()=>{state.date=addDays(state.date,-1);renderToday()};
 $("nextDay").onclick=()=>{if(state.date<today()){state.date=addDays(state.date,1);renderToday()}};
 $("dateTitle").onclick=()=>{state.date=today();renderToday()};
 $("fab").onclick=()=>openSheet("add",{meal:defaultMeal(),editId:null,q:"",tab:"food"});
+$("fabScan").onclick=()=>{openSheet("add",{meal:defaultMeal(),editId:null,q:"",tab:"food"});go("scan",{scan:{status:"scan"}})};
 $("fabCam").onclick=()=>{openSheet("add",{meal:defaultMeal(),editId:null,tab:"ai",scanMode:"teller"});$("camIn").click()};
 $("camIn").addEventListener("change",()=>onPicked($("camIn")));
 $("galIn").addEventListener("change",()=>onPicked($("galIn")));
@@ -1622,16 +1647,17 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{if(dockDragged)retur
 (function(){
   const dock=document.querySelector(".dock"),th=dock.querySelector(".dock-thumb"),tabs=[...dock.querySelectorAll(".tab")];let d=null;
   const nearest=x=>{let best=null,bd=1e9;tabs.forEach(t=>{const r=t.getBoundingClientRect(),dd=Math.abs(x-(r.left+r.width/2));if(dd<bd){bd=dd;best=t}});return best};
-  dock.addEventListener("pointerdown",e=>{if(!e.target.closest(".tab")||(e.pointerType==="mouse"&&e.button))return;d={id:e.pointerId,x0:e.clientX,moved:false,hover:e.target.closest(".tab")}});
-  dock.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;
-    if(!d.moved){if(Math.abs(e.clientX-d.x0)<6)return;d.moved=true;try{dock.setPointerCapture(e.pointerId)}catch(_){}dock.classList.add("dragging")}
-    const t=nearest(e.clientX),dr=dock.getBoundingClientRect(),w=t.offsetWidth;
+  const bar=$("dockWrap");
+  bar.addEventListener("pointerdown",e=>{if(!e.target.closest(".tab")||(e.pointerType==="mouse"&&e.button))return;d={id:e.pointerId,x0:e.clientX,moved:false,hover:e.target.closest(".tab")}});
+  bar.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;
+    if(!d.moved){if(Math.abs(e.clientX-d.x0)<6)return;d.moved=true;try{bar.setPointerCapture(e.pointerId)}catch(_){}dock.classList.add("dragging")}
+    const t=nearest(e.clientX),dr=bar.getBoundingClientRect(),w=t.offsetWidth-8;
     th.style.width=w+"px";th.style.transform="translateX("+Math.max(4,Math.min(dr.width-4-w,e.clientX-dr.left-w/2))+"px)";
     if(t!==d.hover){d.hover=t;haptic();tabs.forEach(b=>b.setAttribute("aria-selected",String(b===t)))}});
   const end=e=>{if(!d||e.pointerId!==d.id)return;const x=d;d=null;if(!x.moved)return;
     dock.classList.remove("dragging");dockDragged=true;setTimeout(()=>dockDragged=false,0);
     const v=x.hover.dataset.view;if(v!==state.view)showView(v,true);else{tabs.forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===v)));placeThumb()}};
-  dock.addEventListener("pointerup",end);dock.addEventListener("pointercancel",end);
+  bar.addEventListener("pointerup",end);bar.addEventListener("pointercancel",end);
   addEventListener("resize",placeThumb);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeThumb);
 })();
 
