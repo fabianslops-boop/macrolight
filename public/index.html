@@ -116,7 +116,12 @@ html[data-grad="1"] #glow{display:block}
 
 .app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding-block:6px 132px}
 .view{display:flex;flex-direction:column}
+html,body{overscroll-behavior-x:none}
 .view.enter{animation:viewIn var(--dur) var(--ease)}
+.view.enter-l{animation:viewInL 300ms var(--ease)}
+.view.enter-r{animation:viewInR 300ms var(--ease)}
+@keyframes viewInL{from{opacity:0;transform:translateX(36px)}}
+@keyframes viewInR{from{opacity:0;transform:translateX(-36px)}}
 @keyframes viewIn{from{opacity:0;transform:translateY(6px)}}
 
 /* ---------- type roles ---------- */
@@ -241,6 +246,23 @@ html[data-grad="1"] #glow{display:block}
 .tab{height:48px;min-width:64px;padding:0 14px;border:0;border-radius:var(--r-pill,999px);background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--t-caption2);font-weight:500;letter-spacing:.01em;transition:color var(--dur),background var(--dur)}
 .tab svg{width:21px;height:21px}
 .tab[aria-selected="true"]{color:var(--ink);background:var(--sunk)}
+/* the selection is one thumb that slides between the tabs and follows the finger while dragging */
+.dock{position:relative;touch-action:none}
+.dock .tab{position:relative;z-index:1}
+.dock-thumb{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:var(--r-pill,999px);background:var(--sunk);pointer-events:none;opacity:0;
+  transition:transform 380ms cubic-bezier(.3,1.25,.45,1),width 300ms var(--ease),opacity 150ms}
+.dock.ready .dock-thumb{opacity:1}
+.dock.dragging .dock-thumb{transition:width 200ms var(--ease);transform-origin:center}
+.dock.dragging .dock-thumb{scale:1.06}
+.dock.ready .tab[aria-selected="true"]{background:none!important;box-shadow:none!important}
+.seg{touch-action:pan-y}
+.seg.dragging .seg-thumb{scale:1.04}
+/* pressed state: things give a little under the finger */
+.secondary:active,.link-card:active,.fav-btn:active,.x-btn:active,.icon-btn:active{transform:scale(.96)}
+.secondary,.link-card,.fav-btn,.x-btn,.icon-btn,.tab svg{transition:transform 140ms var(--ease)}
+.tab:active svg{transform:scale(.88)}
+.food:active,.add-row:active,.row-main:active,.text-btn.wide:active,.fontopt:active,.field-row:has(.switch):active{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+@media (prefers-reduced-motion:reduce){.dock-thumb{transition:none}.view.enter-l,.view.enter-r{animation:viewIn var(--dur) var(--ease)}}
 .tab[aria-selected="true"] svg{color:var(--accent)}
 .add-fab{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:var(--shadow-float);transition:transform 140ms var(--ease)}
 .add-fab svg{width:24px;height:24px}
@@ -547,6 +569,7 @@ html[data-style="kraeftig"] .group{box-shadow:var(--card-shadow);border-radius:c
 html[data-style="kraeftig"] .weight-entry{box-shadow:var(--card-shadow)}
 html[data-style="kraeftig"] .dock{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-float)}
 html[data-style="kraeftig"] .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+html[data-style="kraeftig"] .dock-thumb{background:var(--accent)}
 html[data-style="kraeftig"] .tab[aria-selected="true"] svg{color:var(--accent-ink);fill:none}
 html[data-style="kraeftig"] .cam-fab{background:var(--surface);border:1px solid var(--line)}
 
@@ -608,6 +631,7 @@ html[data-style="glas"] .seg{background:var(--glass-sunk);box-shadow:inset 0 0 0
 html[data-style="glas"] .seg-thumb{background:var(--glass-strong);box-shadow:inset 0 1px 0 var(--glass-edge),0 1px 3px rgba(0,0,0,.1)}
 html[data-style="glas"] .dock{background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border:0;box-shadow:inset 0 1px 0 var(--glass-edge),inset 0 0 0 1px var(--glass-line),var(--shadow-float)}
 html[data-style="glas"] .tab[aria-selected="true"]{background:var(--glass-sunk);box-shadow:inset 0 1px 0 var(--glass-edge)}
+html[data-style="glas"] .dock-thumb{background:var(--glass-sunk);box-shadow:inset 0 1px 0 var(--glass-edge)}
 html[data-style="glas"] .add-fab{background:color-mix(in srgb,var(--accent) 84%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.12),0 8px 24px color-mix(in srgb,var(--accent) 35%,transparent)}
 html[data-style="glas"] .cam-fab{background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:inset 0 1px 0 var(--glass-edge),inset 0 0 0 1px var(--glass-line),var(--shadow-float)}
@@ -791,7 +815,7 @@ window.KB=(function(){
 </div>
 
 <div class="dock-wrap" id="dockWrap">
-  <nav class="dock" aria-label="Bereiche" role="tablist">
+  <nav class="dock" aria-label="Bereiche" role="tablist"><span class="dock-thumb" aria-hidden="true"></span>
     <button class="tab" role="tab" data-view="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 18h16"/><path d="M6 18v-3M9 18v-5M12 18v-3M15 18v-5M18 18v-3"/><circle cx="12" cy="7" r="2.2"/></svg>Heute</button>
     <button class="tab" role="tab" data-view="history" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l4.5-5 4 3L20 6"/><path d="M4 20h16"/></svg>Verlauf</button>
     <button class="tab" role="tab" data-view="me" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 19.5c1.2-3.3 3.6-5 6.5-5s5.3 1.7 6.5 5"/></svg>Profil</button>
@@ -866,7 +890,7 @@ const PRESETS=[{ml:150,name:"Tasse",i:"cup"},{ml:200,name:"Kl. Glas",i:"glass"},
   {ml:500,name:"Flasche",i:"bottle"},{ml:750,name:"Sportflasche",i:"sport"},{ml:1000,name:"Liter",i:"carafe"}];
 const QUICK=[250,330,500];
 const iconForMl=ml=>(PRESETS.find(p=>p.ml===ml)||{i:ml>=750?"carafe":ml>=400?"bottle":"glass"}).i;
-const DEF_SETTINGS={goal:2000,p:110,c:230,f:70,water:2500,xmas:"auto",favs:[],dishes:[],look:{...KB.DEF_LOOK},show:{macros:true,water:true}};
+const DEF_SETTINGS={goal:2000,p:110,c:230,f:70,water:2500,xmas:"auto",haptics:true,favs:[],dishes:[],look:{...KB.DEF_LOOK},show:{macros:true,water:true}};
 // storage keys keep the app's former name so saved entries carry over
 const CACHE_KEY="kalorienbuch-v1";
 const nf=new Intl.NumberFormat("de-DE",{maximumFractionDigits:0});
@@ -1192,6 +1216,7 @@ function renderMe(){
   '<section class="p-sec"><div class="p-head"><span class="eyebrow">Darstellung</span><button class="switch" role="switch" id="lookSwitch" aria-checked="'+showLook+'" aria-label="Farben und Stil zeigen"></button></div>'+
   '<div class="group">'+
     '<div class="field-row"><span class="lab">Weihnachtsdeko</span><button class="switch" role="switch" id="xmasSwitch" aria-checked="'+xmasOn()+'" aria-label="Weihnachtsdeko"></button></div>'+
+    '<div class="field-row"><span class="lab">Haptisches Feedback</span><button class="switch" role="switch" id="hapSwitch" aria-checked="'+(S.haptics!==false)+'" aria-label="Haptisches Feedback"></button></div>'+
   '</div>'+
   '<div class="look-dep"'+(showLook?'':' hidden')+'><div class="group" style="margin-top:12px">'+
     '<div class="block"><span class="lab">Stil</span>'+segHTML([["kraeftig","Kräftig"],["klar","Klar"],["glas","Glas"],["store","Weiß"]],L.style,'data-lk="style" data-val')+'</div>'+
@@ -1226,27 +1251,48 @@ function renderMe(){
   ["cSex","cAge","cH","cW","cAct","cGoal"].forEach(id=>$(id).addEventListener("input",calc));calc();
   $("cApply").onclick=()=>{if(!rec)return;Object.assign(state.settings,rec);saveSettings();renderToday();renderMe();toast("Ziele übernommen")};
 }
-function setLook(patch){state.settings.look={...state.settings.look,...patch};KB.applyLook(state.settings.look);saveSettings();renderToday();if(state.view==="history")renderHistory()}
+function setLook(patch){state.settings.look={...state.settings.look,...patch};KB.applyLook(state.settings.look);saveSettings();requestAnimationFrame(placeThumb);renderToday();if(state.view==="history")renderHistory()}
+
+// ---------- haptics ----------
+// Android: the vibration API. iPhone (iOS 18+): Safari has no vibration API, but tapping a native switch control
+// plays the system tick, so a hidden one is tapped. "tick" = selection, "ok" = something was added, "warn" = removed.
+let hapLabel=null,hapLast=0;
+function haptic(kind){
+  if(state.settings.haptics===false)return;const now=performance.now();if(now-hapLast<45)return;hapLast=now;
+  try{
+    if(navigator.vibrate&&!/iP(hone|ad|od)/.test(navigator.userAgent)){navigator.vibrate(kind==="ok"?[12,50,18]:kind==="warn"?[22,60,22]:9);return}
+    if(!hapLabel){hapLabel=document.createElement("label");hapLabel.setAttribute("aria-hidden","true");
+      hapLabel.style.cssText="position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
+      const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.tabIndex=-1;hapLabel.appendChild(i);document.body.appendChild(hapLabel)}
+    hapLabel.click();if(kind==="ok"||kind==="warn")setTimeout(()=>{try{hapLabel.click()}catch(e){}},kind==="ok"?70:110);
+  }catch(e){}
+}
 
 // ---------- navigation ----------
-function showView(v,animate){
-  state.view=v;try{localStorage.setItem("kalorienbuch-view",v)}catch(e){}
-  ["today","history","me"].forEach(k=>{const el=$("view-"+k);el.hidden=k!==v;if(k===v&&animate){el.classList.remove("enter");void el.offsetWidth;el.classList.add("enter")}});
-  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===v)));
+const VIEWS=["today","history","me"];
+function placeThumb(){
+  const dock=document.querySelector(".dock"),th=dock&&dock.querySelector(".dock-thumb"),t=dock&&dock.querySelector('.tab[aria-selected="true"]');if(!t||dock.classList.contains("dragging"))return;
+  th.style.width=t.offsetWidth+"px";th.style.transform="translateX("+t.offsetLeft+"px)";dock.classList.add("ready");
+}
+function showView(v,animate,dir){
+  const was=state.view;state.view=v;try{localStorage.setItem("kalorienbuch-view",v)}catch(e){}
+  if(animate&&!dir&&was!==v)dir=VIEWS.indexOf(v)>VIEWS.indexOf(was)?"l":"r";
+  VIEWS.forEach(k=>{const el=$("view-"+k);el.hidden=k!==v;if(k===v&&animate){el.classList.remove("enter","enter-l","enter-r");void el.offsetWidth;el.classList.add(dir?"enter-"+dir:"enter")}});
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===v)));placeThumb();
   if(v==="history")renderHistory();if(v==="me")renderMe();
   window.scrollTo(0,0);
 }
 
 // ---------- entries ----------
-function addEntry(e){const d=state.date,id=uid();day(d,true).entries.push({id,t:Date.now(),...e});state.flash=id;saveDay(d);renderToday()}
+function addEntry(e){const d=state.date,id=uid();day(d,true).entries.push({id,t:Date.now(),...e});state.flash=id;saveDay(d);renderToday();haptic("ok")}
 function updateEntry(id,patch){const l=day(state.date).entries,i=l.findIndex(e=>e.id===id);if(i<0)return;l[i]={...l[i],...patch};state.flash=id;saveDay(state.date);renderToday()}
 function deleteEntry(id){
   const d=state.date,l=day(d).entries,i=l.findIndex(e=>e.id===id);if(i<0)return;
-  const [gone]=l.splice(i,1);saveDay(d);renderToday();
+  const [gone]=l.splice(i,1);saveDay(d);renderToday();haptic("warn");
   toast(gone.name+" entfernt",()=>{day(d,true).entries.splice(i,0,gone);state.flash=gone.id;saveDay(d);renderToday()});
 }
 function addWater(ml){ml=Math.round(ml);if(!(ml>0))return;const d=state.date;day(d,true).water.push({id:uid(),ml,t:Date.now()});saveDay(d);renderToday()}
-function removeWater(id){const d=state.date,o=day(d),i=id?o.water.findIndex(w=>w.id===id):o.water.length-1;if(i<0)return;const [g]=o.water.splice(i,1);saveDay(d);renderToday();
+function removeWater(id){const d=state.date,o=day(d),i=id?o.water.findIndex(w=>w.id===id):o.water.length-1;if(i<0)return;const [g]=o.water.splice(i,1);saveDay(d);renderToday();haptic("warn");
   toast(g.ml+" ml entfernt",()=>{day(d,true).water.splice(i,0,g);saveDay(d);renderToday();if(!$("overlay").hidden&&sheet.view==="water")drawSheet()})}
 function copyMeal(m){const d=state.date,src=day(addDays(d,-1)).entries.filter(e=>e.meal===m);if(!src.length)return;
   const o=day(d,true);src.forEach(e=>o.entries.push({...JSON.parse(JSON.stringify(e)),id:uid(),t:Date.now()}));saveDay(d);renderToday()}
@@ -1275,7 +1321,7 @@ async function startScan(){
   scanMsg("Halte den Strichcode in den Rahmen.");
   const tick=async()=>{if(!alive())return;
     try{if(v.readyState>=2){const r=await scanDet.detect(v),c=r.find(x=>/^\d{8,14}$/.test(x.rawValue)&&!(x.rawValue===scanLast.ean&&Date.now()-scanLast.t<4000));
-      if(c&&alive()){if(navigator.vibrate)navigator.vibrate(30);lookupEan(c.rawValue);return}}}catch(e){}
+      if(c&&alive()){haptic("ok");lookupEan(c.rawValue);return}}}catch(e){}
     scanTimer=setTimeout(tick,160)};
   tick();
 }
@@ -1565,7 +1611,66 @@ $("sheetClose").onclick=closeSheet;
 $("sheetBack").onclick=back;
 $("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("overlay").hidden)closeSheet()});
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{if(state.view!==t.dataset.view)showView(t.dataset.view,true)});
+let dockDragged=false;
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{if(dockDragged)return;if(state.view!==t.dataset.view){haptic();showView(t.dataset.view,true)}});
+
+// drag along the dock: the thumb follows the finger, each tab it passes ticks, letting go opens that tab
+(function(){
+  const dock=document.querySelector(".dock"),th=dock.querySelector(".dock-thumb"),tabs=[...dock.querySelectorAll(".tab")];let d=null;
+  const nearest=x=>{let best=null,bd=1e9;tabs.forEach(t=>{const r=t.getBoundingClientRect(),dd=Math.abs(x-(r.left+r.width/2));if(dd<bd){bd=dd;best=t}});return best};
+  dock.addEventListener("pointerdown",e=>{if(!e.target.closest(".tab")||(e.pointerType==="mouse"&&e.button))return;d={id:e.pointerId,x0:e.clientX,moved:false,hover:e.target.closest(".tab")}});
+  dock.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;
+    if(!d.moved){if(Math.abs(e.clientX-d.x0)<6)return;d.moved=true;try{dock.setPointerCapture(e.pointerId)}catch(_){}dock.classList.add("dragging")}
+    const t=nearest(e.clientX),dr=dock.getBoundingClientRect(),w=t.offsetWidth;
+    th.style.width=w+"px";th.style.transform="translateX("+Math.max(4,Math.min(dr.width-4-w,e.clientX-dr.left-w/2))+"px)";
+    if(t!==d.hover){d.hover=t;haptic();tabs.forEach(b=>b.setAttribute("aria-selected",String(b===t)))}});
+  const end=e=>{if(!d||e.pointerId!==d.id)return;const x=d;d=null;if(!x.moved)return;
+    dock.classList.remove("dragging");dockDragged=true;setTimeout(()=>dockDragged=false,0);
+    const v=x.hover.dataset.view;if(v!==state.view)showView(v,true);else{tabs.forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===v)));placeThumb()}};
+  dock.addEventListener("pointerup",end);dock.addEventListener("pointercancel",end);
+  addEventListener("resize",placeThumb);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeThumb);
+})();
+
+// drag across any segmented control: the thumb steps along, ticks at each segment, letting go chooses
+let segDragged=false;
+(function(){
+  let d=null;
+  document.addEventListener("pointerdown",e=>{const b=e.target.closest(".seg button");if(!b||(e.pointerType==="mouse"&&e.button))return;const seg=b.closest(".seg"),bs=[...seg.querySelectorAll("button")];
+    d={id:e.pointerId,x0:e.clientX,seg,bs,i0:bs.findIndex(x=>x.getAttribute("aria-pressed")==="true"),i:bs.indexOf(b),moved:false}},true);
+  document.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;
+    if(!d.moved){if(Math.abs(e.clientX-d.x0)<8)return;d.moved=true;try{d.seg.setPointerCapture(e.pointerId)}catch(_){}d.seg.classList.add("dragging");d.i=-1}
+    const r=d.seg.getBoundingClientRect(),i=Math.max(0,Math.min(d.bs.length-1,Math.floor((e.clientX-r.left)/(r.width/d.bs.length))));
+    if(i!==d.i){d.i=i;d.seg.style.setProperty("--i",i);d.bs.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));haptic()}},true);
+  const end=e=>{if(!d||e.pointerId!==d.id)return;const x=d;d=null;if(!x.moved)return;x.seg.classList.remove("dragging");
+    if(x.i!==x.i0&&x.i>=0&&x.seg.isConnected)x.bs[x.i].click();
+    else if(x.i0>=0){x.seg.style.setProperty("--i",x.i0);x.bs.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===x.i0)))}
+    segDragged=true;setTimeout(()=>segDragged=false,0)};
+  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
+  // the click that ends a drag must not choose the segment where the finger went down
+  document.addEventListener("click",e=>{if(segDragged&&e.target.closest(".seg")){e.stopPropagation();e.preventDefault()}},true);
+})();
+
+// swipe the page sideways to move between Heute, Verlauf and Profil
+(function(){
+  let s=null;
+  const skip=t=>t.closest(".dock-wrap,.seg,.chipline,.swatches,.bgopts,.ttabs,.w-actions,input,textarea,select,#overlay,[data-noswipe]");
+  document.addEventListener("touchstart",e=>{s=null;if(e.touches.length!==1||!$("overlay").hidden||skip(e.target))return;const p=e.touches[0];
+    s={x:p.clientX,y:p.clientY,t:performance.now(),dir:0,dx:0,el:$("view-"+state.view)}},{passive:true});
+  document.addEventListener("touchmove",e=>{if(!s)return;const p=e.touches[0],dx=p.clientX-s.x,dy=p.clientY-s.y;
+    if(!s.dir){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;s.dir=Math.abs(dx)>Math.abs(dy)*1.4?1:-1}
+    if(s.dir<0){s=null;return}
+    if(e.cancelable)e.preventDefault();
+    const i=VIEWS.indexOf(state.view),has=!!VIEWS[i+(dx<0?1:-1)];s.dx=dx;
+    s.el.style.transition="none";s.el.style.transform="translateX("+(dx*(has?.45:.15))+"px)";s.el.style.opacity=String(has?1-Math.min(Math.abs(dx)/700,.35):1)},{passive:false});
+  const end=()=>{if(!s)return;const x=s;s=null;if(x.dir!==1)return;
+    const el=x.el;el.style.transition="transform 260ms var(--ease),opacity 260ms";el.style.transform="";el.style.opacity="";setTimeout(()=>{el.style.transition=""},280);
+    const fast=Math.abs(x.dx)>35&&performance.now()-x.t<280;if(Math.abs(x.dx)<80&&!fast)return;
+    const n=VIEWS[VIEWS.indexOf(state.view)+(x.dx<0?1:-1)];if(!n)return;el.style.transition="";haptic();showView(n,true,x.dx<0?"l":"r")};
+  document.addEventListener("touchend",end);document.addEventListener("touchcancel",end);
+})();
+
+// a quiet tick for every choice made with a control
+document.addEventListener("click",e=>{if(e.target.closest(".switch,.ttabs button,.sw,.bgopt,.fontopt,.fav-btn,.seg button,[data-water],.preset,.chipline .pill,#fab,#prevDay,#nextDay,#dateTitle"))haptic()},true);
 $("waterCard").addEventListener("click",e=>{
   const w=e.target.closest("[data-water]");if(w){addWater(+w.dataset.water);return}
   if(e.target.closest("[data-water-more]")){openSheet("water",{});return}
@@ -1594,6 +1699,7 @@ $("meBody").addEventListener("click",e=>{
   const lk=t.closest("[data-lk]");if(lk){if(lk.closest(".seg"))pressSeg(lk);setLook({[lk.dataset.lk]:lk.dataset.val});if(!lk.closest(".seg")||lk.dataset.lk==="style")renderMe();return}
   const lt=t.closest("[data-look-toggle]");if(lt){const k=lt.dataset.lookToggle;setLook({[k]:!state.settings.look[k]});lt.setAttribute("aria-checked",String(!!state.settings.look[k]));return}
   if(t.closest("#lookSwitch")){state.settings.show={...state.settings.show,look:state.settings.show&&state.settings.show.look===false};saveSettings();renderMe();return}
+  const hs=t.closest("#hapSwitch");if(hs){state.settings.haptics=state.settings.haptics===false;hs.setAttribute("aria-checked",String(state.settings.haptics));saveSettings();haptic();return}
   const xs=t.closest("#xmasSwitch");if(xs){state.settings.xmas=xmasOn()?"off":"on";xs.setAttribute("aria-checked",String(xmasOn()));saveSettings();applyXmas();return}
   const sh=t.closest("[data-show]");if(sh){const k=sh.dataset.show;state.settings.show={...state.settings.show,[k]:!state.settings.show[k]};sh.setAttribute("aria-checked",String(state.settings.show[k]));saveSettings();renderToday();return}
   if(t.closest("#resetLook")){setLook({...KB.DEF_LOOK});renderMe();toast("Darstellung zurückgesetzt");return}
@@ -1646,7 +1752,7 @@ $("sheetBody").addEventListener("click",e=>{
     if(!d.name){toast("Bitte gib dem Gericht einen Namen");$("dName").focus();return}
     if(!d.items.length){toast("Füg mindestens eine Zutat hinzu");return}
     const l=dishes();if(d.id){const i=l.findIndex(x=>x.id===d.id);if(i>=0)l[i]=d;else l.push(d)}else{d.id=uid();l.unshift(d)}
-    saveSettings();toast(d.name+" ist im Kochbuch");
+    saveSettings();haptic("ok");toast(d.name+" ist im Kochbuch");
     if(!sheet.stack.length){closeSheet();return}
     sheet.stack=[];sheet.picking=false;sheet.view="add";sheet.tab="dishes";drawSheet();return}
   if(t.closest("#dishDelete")){const l=dishes(),i=l.findIndex(x=>x.id===sheet.dish.id);if(i<0)return;const [gone]=l.splice(i,1);saveSettings();
@@ -1692,7 +1798,7 @@ function toast(msg,undo){
 let lastToday=today();
 setInterval(()=>{const t=today();if(t!==lastToday){if(state.date===lastToday)state.date=t;lastToday=t;renderAll()}},60000);
 
-cacheRead();KB.applyLook(state.settings.look);applyXmas();renderToday();showView(state.view);connect();
+cacheRead();KB.applyLook(state.settings.look);applyXmas();renderToday();requestAnimationFrame(placeThumb);showView(state.view);connect();
 })();
 </script>
 <script>

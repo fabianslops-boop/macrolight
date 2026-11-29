@@ -16,6 +16,8 @@ Kalorien-, Makro- und Trinkzähler fürs Handy. Eine einzige HTML-Seite ohne Bui
 - Schalter neben „Darstellung“ im Profil blendet Farben, Stil und Schrift aus, wenn man sie nicht braucht
 - Anpassbar: 17 Akzentfarben, 11 Hintergründe, Schrift, Schriftgröße, Ecken, Hell/Dunkel
 - Weihnachtsdeko (Kugeln, Funkeln, Tannen, Schneeflocke, Mütze am +): von selbst vom 15. November bis 6. Januar sichtbar, mit dem Schalter unter Profil → Darstellung ganz ausblendbar. Die Icons liegen in `public/icons/weihnachten/`
+- Gesten: zwischen Heute, Verlauf und Profil wischen; über die Leiste unten und über alle Segment-Schalter ziehen
+- Haptisches Feedback (Android per Vibration, iPhone ab iOS 18 über den System-Schalter), im Profil abschaltbar
 - Lässt sich als App zum Home-Bildschirm hinzufügen und funktioniert offline
 
 ## Design: Calm Precision
