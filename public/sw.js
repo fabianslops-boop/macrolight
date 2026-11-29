@@ -1,6 +1,6 @@
 // Offline support: pages come from the network first, everything else from the cache first.
-const CACHE = "macrolight-v32";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png"];
+const CACHE = "macrolight-v33";
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png?v=2"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
