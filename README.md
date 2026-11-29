@@ -8,8 +8,8 @@ Kalorien-, Makro- und Trinkzähler fürs Handy. Eine einzige HTML-Seite ohne Bui
 - Eiweiß, Kohlenhydrate und Fett mit eigenen Zielen
 - Lebensmittelliste (je 100 g), eigene Einträge, „Wie gestern“
 - Packungs-Scanner: Strichcode mit der Kamera scannen (oder die Nummer eintippen), Nährwerte kommen von Open Food Facts. Nutzt die Barcode-Erkennung des Browsers, sonst lädt er beim ersten Scan eine kleine zxing-Bibliothek von jsDelivr
-- Favoriten: Lebensmittel und eigene Einträge mit dem Stern merken, sie stehen beim Eintragen ganz oben
-- Gerichte: aus einzelnen Zutaten zusammenstellen (oder eine ganze Mahlzeit aus dem Tagebuch übernehmen) und mit einem Tipp als ½, 1, 1½ oder 2 Portionen eintragen
+- Favoriten: Lebensmittel mit dem Stern merken, sie stehen beim Eintragen ganz oben
+- Kochbuch: Gerichte aus einzelnen Zutaten zusammenstellen, direkt eingeben oder eine ganze Mahlzeit aus dem Tagebuch übernehmen, dann mit einem Tipp als ½, 1, 1½ oder 2 Portionen eintragen
 - Trinkzähler mit 150, 200, 250, 330, 500, 750 und 1000 ml
 - Verlauf über 7 oder 30 Tage für Kalorien und Trinken, Gewichtskurve
 - Vier Stile: Kräftig (Standard, farbige Karten auf Creme), Klar (ruhig, ohne Karten), Glas (Milchglas über Farbflächen) und Weiß (deckende weiße Kacheln)
