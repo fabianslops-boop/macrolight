@@ -353,6 +353,17 @@ details.calc[open]>summary svg{transform:rotate(90deg)}
 .search{display:flex;align-items:center;gap:8px;background:var(--sunk);border-radius:10px;padding:0 12px;min-height:40px}
 .search svg{width:17px;height:17px;color:var(--muted);flex:none}
 .search input{flex:1;min-width:0;border:0;background:none;font-size:var(--t-body);padding:9px 0;outline:none}
+.search .scan-btn{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-2px -12px -2px 0;border:0;border-left:1px solid var(--line);background:none;color:var(--accent)}
+.search .scan-btn svg{width:22px;height:22px;color:var(--accent)}
+.scan-box{position:relative;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;background:#0B1220}
+.scan-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan-frame{position:absolute;left:10%;right:10%;top:31%;bottom:31%;border-radius:14px;box-shadow:0 0 0 100vmax rgba(8,14,26,.42);border:2px solid rgba(255,255,255,.92)}
+.scan-frame i{position:absolute;left:10px;right:10px;top:calc(50% - 1px);height:2px;border-radius:1px;background:#E2B33C;box-shadow:0 0 10px rgba(226,179,60,.8);animation:scanline 1.6s ease-in-out infinite alternate}
+@keyframes scanline{from{transform:translateY(-26px)}to{transform:translateY(26px)}}
+@media (prefers-reduced-motion:reduce){.scan-frame i{animation:none}}
+.scan-msg{text-align:center;font-size:var(--t-footnote);color:var(--muted);margin:0;min-height:1.4em}
+.scan-msg.err{color:var(--ink)}
+.primary svg{width:19px;height:19px;vertical-align:-4px;margin-right:7px}
 .list-label{font-size:var(--t-caption2);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 16px}
 .food{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:54px;border:0;background:none;padding:8px 16px;text-align:left;position:relative;color:var(--ink)}
 .food+.food::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
@@ -830,6 +841,7 @@ const ICON={
   sunrise:'<path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 5v3M5.5 9.5l1.8 1.8M18.5 9.5l-1.8 1.8"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
   moon:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+  barcode:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 8.5v7M11 8.5v7M13.5 8.5v7M16 8.5v7"/>',
   star:'<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
   edit:'<path d="M4.5 19.5h4l10-10-4-4-10 10z"/><path d="M13 7l4 4"/>',
   bowl:'<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8.5 20.5h7"/><path d="M9.5 8c0-1.6 1.6-1.6 1.6-3.4M13.6 8c0-1.6 1.6-1.6 1.6-3.4"/>',
@@ -1224,6 +1236,64 @@ function removeWater(id){const d=state.date,o=day(d),i=id?o.water.findIndex(w=>w
   toast(g.ml+" ml entfernt",()=>{day(d,true).water.splice(i,0,g);saveDay(d);renderToday();if(!$("overlay").hidden&&sheet.view==="water")drawSheet()})}
 function copyMeal(m){const d=state.date,src=day(addDays(d,-1)).entries.filter(e=>e.meal===m);if(!src.length)return;
   const o=day(d,true);src.forEach(e=>o.entries.push({...JSON.parse(JSON.stringify(e)),id:uid(),t:Date.now()}));saveDay(d);renderToday()}
+// ---------- package scanner: barcode from the camera, nutrition from Open Food Facts ----------
+// the browser's own BarcodeDetector where it reads EAN codes (Chrome on Android); elsewhere (iPhone) a small zxing build, loaded on first use
+const BD_URL="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.js",EAN_KEY="macrolight-ean",CODE_FORMATS=["ean_13","ean_8","upc_a","upc_e"];
+const canScan=()=>state.mode!=="db";
+let scanStream=null,scanTimer=0,scanDet=null,scanRun=0,scanLast={ean:"",t:0};
+async function getDetector(){
+  if("BarcodeDetector" in window){try{const sup=await BarcodeDetector.getSupportedFormats(),f=CODE_FORMATS.filter(x=>sup.includes(x));if(f.length)return new BarcodeDetector({formats:f})}catch(e){}}
+  if(!window.BarcodeDetectionAPI)await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=BD_URL;sc.onload=res;sc.onerror=()=>rej(new Error("lib"));document.head.appendChild(sc)});
+  return new BarcodeDetectionAPI.BarcodeDetector({formats:CODE_FORMATS});
+}
+const scanMsg=(t,err)=>{const m=$("scanMsg");if(m){m.textContent=t;m.classList.toggle("err",!!err)}};
+function stopScan(){scanRun++;clearTimeout(scanTimer);if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}}
+async function startScan(){
+  const run=++scanRun,alive=()=>run===scanRun&&sheet.view==="scan"&&!$("overlay").hidden;
+  scanMsg("Kamera wird gestartet …");if(scanLast.ean)scanLast.t=Date.now();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scanMsg("Hier gibt es keine Kamera. Gib die Nummer unter dem Strichcode ein.",true);return}
+  try{scanDet=scanDet||await getDetector()}catch(e){if(alive())scanMsg("Der Scanner ließ sich nicht laden. Gib die Nummer unter dem Strichcode ein.",true);return}
+  let st;
+  try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){if(alive())scanMsg(e&&e.name==="NotAllowedError"?"Kein Zugriff auf die Kamera. Erlaube ihn in den Einstellungen oder gib die Nummer ein.":"Die Kamera ließ sich nicht starten. Gib die Nummer unter dem Strichcode ein.",true);return}
+  if(!alive()){st.getTracks().forEach(t=>t.stop());return}
+  scanStream=st;const v=$("scanVideo");v.srcObject=st;try{await v.play()}catch(e){}
+  scanMsg("Halte den Strichcode in den Rahmen.");
+  const tick=async()=>{if(!alive())return;
+    try{if(v.readyState>=2){const r=await scanDet.detect(v),c=r.find(x=>/^\d{8,14}$/.test(x.rawValue)&&!(x.rawValue===scanLast.ean&&Date.now()-scanLast.t<4000));
+      if(c&&alive()){if(navigator.vibrate)navigator.vibrate(30);lookupEan(c.rawValue);return}}}catch(e){}
+    scanTimer=setTimeout(tick,160)};
+  tick();
+}
+async function fetchProduct(ean){
+  let cache={};try{cache=JSON.parse(localStorage.getItem(EAN_KEY)||"{}")||{}}catch(e){}
+  if(cache[ean])return cache[ean];
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+  let r;try{r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+ean+".json?fields=product_name,product_name_de,brands,nutriments,serving_quantity",{signal:ctl.signal})}finally{clearTimeout(to)}
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error("http "+r.status);
+  const j=await r.json(),f=j&&j.status===1&&j.product?offFood(j.product,ean):null;
+  if(f){cache[ean]=f;const ks=Object.keys(cache);if(ks.length>150)delete cache[ks[0]];try{localStorage.setItem(EAN_KEY,JSON.stringify(cache))}catch(e){}}
+  return f;
+}
+function offFood(pr,ean){
+  const n=pr.nutriments||{},kcal=num(n["energy-kcal_100g"])||num(n["energy_100g"])/4.184;
+  if(!(kcal>0))return null;
+  let name=String(pr.product_name_de||pr.product_name||"").trim();const brand=String(pr.brands||"").split(",")[0].trim();
+  if(!name)name=brand||"Produkt "+ean;else if(brand&&!name.toLowerCase().includes(brand.toLowerCase()))name+=" ("+brand+")";
+  const sq=num(pr.serving_quantity),hasSq=sq>0&&sq<2000;
+  return{name:name.slice(0,60),k:Math.round(kcal),p:+num(n.proteins_100g).toFixed(1),c:+num(n.carbohydrates_100g).toFixed(1),f:+num(n.fat_100g).toFixed(1),pg:hasSq?Math.round(sq):100,pl:hasSq?"Portion":"Portion",ean};
+}
+async function lookupEan(raw){
+  const ean=String(raw||"").replace(/\D/g,"");
+  if(ean.length<8){toast("Bitte die ganze Nummer unter dem Strichcode eingeben");return}
+  stopScan();scanLast={ean,t:Date.now()};sheet.scan={status:"busy",ean};drawSheet();
+  let f=null,err=false;try{f=await fetchProduct(ean)}catch(e){err=true}
+  if(sheet.view!=="scan"||$("overlay").hidden)return;
+  if(f){sheet.scan={status:"scan"};go("amount",{food:f,grams:f.pg});scanLast.t=Date.now();return}
+  sheet.scan={status:err?"error":"none",ean};drawSheet();
+}
+
 // ---------- favourites and dishes (kept with the settings, so they sync like the goals) ----------
 const favs=()=>state.settings.favs||(state.settings.favs=[]);
 const dishes=()=>state.settings.dishes||(state.settings.dishes=[]);
@@ -1274,9 +1344,10 @@ function openSheet(view,opts){sheet={...sheet,stack:[],picking:false,ditem:null,
 function go(view,opts){sheet.stack.push({view:sheet.view,tab:sheet.tab,picking:sheet.picking});Object.assign(sheet,opts||{});sheet.view=view;drawSheet()}
 function back(){const st=sheet.stack.pop();if(st)Object.assign(sheet,st);else sheet.view="add";sheet.ditem=null;drawSheet()}
 function backTo(v){while(sheet.stack.length&&sheet.view!==v)Object.assign(sheet,sheet.stack.pop());sheet.ditem=null;drawSheet()}
-function closeSheet(){$("overlay").hidden=true;sheet.picking=false;const sh=document.querySelector(".sheet");sh.style.transform="";sh.style.transition=""}
+function closeSheet(){stopScan();$("overlay").hidden=true;sheet.picking=false;const sh=document.querySelector(".sheet");sh.style.transform="";sh.style.transition=""}
 const mealSeg=(active,attr)=>segHTML(MEALS.map(m=>[m.id,m.short]),active,attr||"data-meal");
 function drawSheet(){
+  stopScan();
   const b=$("sheetBody");$("sheetBack").style.visibility=sheet.stack.length?"visible":"hidden";
   if(sheet.view==="add"){
     const pk=sheet.picking;
@@ -1285,7 +1356,7 @@ function drawSheet(){
     if((sheet.tab==="ai"&&(!sample||pk))||(sheet.tab==="dishes"&&pk))sheet.tab="food";
     let h=(pk?'':mealSeg(sheet.meal))+'<div class="ttabs" role="tablist">'+tabs.map(x=>'<button role="tab" data-tab="'+x[0]+'" aria-selected="'+(sheet.tab===x[0])+'">'+x[1]+'</button>').join("")+'</div>';
     if(sheet.tab==="food"){
-      h+='<div class="search">'+svgI("search")+'<input id="q" type="search" placeholder="Lebensmittel suchen" autocomplete="off" enterkeyhint="search" value="'+esc(sheet.q)+'"></div><div id="foodres"></div>';
+      h+='<div class="search">'+svgI("search")+'<input id="q" type="search" placeholder="Lebensmittel suchen" autocomplete="off" enterkeyhint="search" value="'+esc(sheet.q)+'">'+(canScan()?'<button class="scan-btn" id="scanBtn" aria-label="Strichcode scannen">'+svgI("barcode")+'</button>':'')+'</div><div id="foodres"></div>';
     }else if(sheet.tab==="own"){
       h+='<div class="inputs">'+
         '<div class="inp"><label for="oName">Name</label><input id="oName" placeholder="z. B. Linseneintopf" autocomplete="off"></div>'+
@@ -1358,6 +1429,21 @@ function drawSheet(){
     let meal=e.meal;
     b.querySelectorAll("[data-emeal]").forEach(c=>c.onclick=()=>{meal=c.dataset.emeal;pressSeg(c)});
     $("eSave").onclick=()=>{updateEntry(e.id,{name:$("oName").value.trim()||e.name,kcal:Math.round(num($("oK").value)),p:num($("oP").value),c:num($("oC").value),f:num($("oF").value),meal});closeSheet()};
+  }else if(sheet.view==="scan"){
+    const sc=sheet.scan||{status:"scan"};$("sheetTitle").textContent="Strichcode scannen";
+    if(sc.status==="scan")b.innerHTML='<div class="scan-box"><video id="scanVideo" playsinline muted autoplay></video><div class="scan-frame"><i></i></div></div>'+
+      '<p class="scan-msg" id="scanMsg" role="status">Kamera wird gestartet …</p>';
+    else if(sc.status==="busy")b.innerHTML='<div class="empty-state">'+svgI("barcode")+'<b>Suche Produkt …</b><span class="num">'+esc(sc.ean)+'</span></div>';
+    else b.innerHTML='<div class="empty-state">'+svgI("barcode")+'<b>'+(sc.status==="none"?"Produkt nicht gefunden":"Keine Verbindung")+'</b><span>'+
+        (sc.status==="none"?'Zu <span class="num">'+esc(sc.ean)+'</span> gibt es noch keine Nährwerte in der Datenbank.':'Die Produktdatenbank ist gerade nicht erreichbar. Prüf dein Internet und versuch es nochmal.')+'</span></div>'+
+      (sc.status==="none"&&sample&&imageCaps&&!sheet.picking?'<button class="primary" id="scanLabel">'+svgI("cam")+'Nährwerttabelle fotografieren</button>':'')+
+      (sc.status==="none"?'<button class="secondary" id="scanOwn">Selbst eintragen</button>':'')+
+      '<button class="secondary" id="scanAgain">Nochmal scannen</button>';
+    if(sc.status==="scan"||sc.status==="none")b.innerHTML+='<div class="inputs"><div class="inp"><label for="eanIn">Nummer</label><input id="eanIn" class="r num" inputmode="numeric" enterkeyhint="search" placeholder="unter dem Strichcode" autocomplete="off"></div></div>'+
+      '<button class="secondary" id="eanGo">Produkt suchen</button>';
+    b.innerHTML+='<p class="note" style="text-align:center">Nährwerte von Open Food Facts, einer freien Produktdatenbank.</p>';
+    const ei=$("eanIn");if(ei)ei.addEventListener("keydown",ev=>{if(ev.key==="Enter")lookupEan(ei.value)});
+    if(sc.status==="scan")startScan();
   }else if(sheet.view==="fixed"){
     const it=sheet.fixed,r=sheet.portion,e=scaleItem(it,r);$("sheetTitle").textContent=it.name;
     b.innerHTML=mealSeg(sheet.meal)+'<div class="amount"><span class="big num">'+nf.format(e.kcal)+'</span><span class="sub">kcal</span><div class="macro-line num">'+macroLine(e)+'</div></div>'+
@@ -1516,6 +1602,11 @@ $("sheetBody").addEventListener("click",e=>{
     if(r.per)go("amount",{food:{name:r.name,...r.per},grams:r.g});
     else if(sheet.picking){sheet.dish.items.push(asItem(r));backTo("dish")}
     else{addEntry({name:r.name,kcal:r.kcal,p:r.p,c:r.c,f:r.f,meal:sheet.meal});closeSheet()}return}
+  if(t.closest("#scanBtn")){go("scan",{scan:{status:"scan"}});return}
+  if(t.closest("#eanGo")){lookupEan($("eanIn").value);return}
+  if(t.closest("#scanAgain")){sheet.scan={status:"scan"};drawSheet();return}
+  if(t.closest("#scanOwn")){const st=sheet.stack.pop();if(st)Object.assign(sheet,st);sheet.view="add";sheet.tab="own";drawSheet();return}
+  if(t.closest("#scanLabel")){sheet.stack=[];sheet.view="add";sheet.tab="ai";sheet.scanMode="etikett";sheet.est=null;drawSheet();return}
   const fv=t.closest("[data-fav]");if(fv){const f=favs().find(x=>x.id===fv.dataset.fav);if(!f)return;
     if(f.per)go("amount",{food:{name:f.name,...f.per},grams:f.g});
     else if(sheet.picking){sheet.dish.items.push(asItem(f));backTo("dish")}

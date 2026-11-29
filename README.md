@@ -7,6 +7,7 @@ Kalorien-, Makro- und Trinkzähler fürs Handy. Eine einzige HTML-Seite ohne Bui
 - Energy Dial mit verbleibenden, gegessenen und Ziel-Kalorien
 - Eiweiß, Kohlenhydrate und Fett mit eigenen Zielen
 - Lebensmittelliste (je 100 g), eigene Einträge, „Wie gestern“
+- Packungs-Scanner: Strichcode mit der Kamera scannen (oder die Nummer eintippen), Nährwerte kommen von Open Food Facts. Nutzt die Barcode-Erkennung des Browsers, sonst lädt er beim ersten Scan eine kleine zxing-Bibliothek von jsDelivr
 - Favoriten: Lebensmittel und eigene Einträge mit dem Stern merken, sie stehen beim Eintragen ganz oben
 - Gerichte: aus einzelnen Zutaten zusammenstellen (oder eine ganze Mahlzeit aus dem Tagebuch übernehmen) und mit einem Tipp als ½, 1, 1½ oder 2 Portionen eintragen
 - Trinkzähler mit 150, 200, 250, 330, 500, 750 und 1000 ml

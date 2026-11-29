@@ -1,5 +1,5 @@
 // Offline support: pages come from the network first, everything else from the cache first.
-const CACHE = "macrolight-v20";
+const CACHE = "macrolight-v21";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", e => {
@@ -24,7 +24,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-    if (res.ok && (new URL(req.url).origin === location.origin || req.url.startsWith("https://fonts."))) {
+    if (res.ok && (new URL(req.url).origin === location.origin || req.url.startsWith("https://fonts.") || /^https:\/\/(cdn|fastly)\.jsdelivr\.net\/npm\/(barcode-detector|zxing-wasm)@/.test(req.url))) {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(req, copy));
     }
