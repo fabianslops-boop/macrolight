@@ -1118,7 +1118,8 @@ function drawDial(ratio){
   }
   const k=Math.max(0,Math.min(1,ratio)),on=Math.round(k*(DIAL.n-1))+(ratio>0?1:0),ticks=svg.querySelectorAll(".tk"),was=[...ticks].filter(t=>t.classList.contains("on")).length;
   ticks.forEach((t,i)=>{const want=i<on;if(t.classList.contains("on")!==want){t.style.transitionDelay=(reduceMotion()?0:Math.abs(i-(want?was:on))*6)+"ms";t.classList.toggle("on",want)}});
-  svg.querySelector(".pin").style.transform="rotate("+(DIAL.sweep*k).toFixed(2)+"deg)";
+  // the pin sits exactly on the last lit mark, not between two marks
+  svg.querySelector(".pin").style.transform="rotate("+(on>0?DIAL.sweep*(on-1)/(DIAL.n-1):0).toFixed(2)+"deg)";
 }
 
 // christmas decoration: the switch in Darstellung sets "on" or "off"; untouched ("auto") it shows from 15 November to 6 January
