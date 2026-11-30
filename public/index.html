@@ -1670,7 +1670,7 @@ function onPicked(input){
   const file=input.files&&input.files[0];input.value="";if(!file)return;
   if(imageCaps&&imageCaps.maxInputBytes&&file.size>imageCaps.maxInputBytes){toast("Das Foto ist zu groß.");return}
   setPhoto(file);
-  if($("overlay").hidden||sheet.view!=="add"||sheet.tab!=="ai"){openSheet("add",{tab:"ai"})}else drawSheet();
+  if($("overlay").hidden||sheet.view!=="add"||sheet.tab!=="ai"){openSheet("add",{tab:"ai",meal:sheet.meal||defaultMeal(),editId:null})}else drawSheet();
   runEstimate();
 }
 
@@ -1680,7 +1680,8 @@ $("nextDay").onclick=()=>{if(state.date<today()){state.date=addDays(state.date,1
 $("dateTitle").onclick=()=>{state.date=today();renderToday()};
 $("fab").onclick=()=>openSheet("add",{meal:defaultMeal(),editId:null,q:"",tab:"food"});
 $("fabScan").onclick=()=>{openSheet("add",{meal:defaultMeal(),editId:null,q:"",tab:"food"});go("scan",{scan:{status:"scan"}})};
-$("fabCam").onclick=()=>{openSheet("add",{meal:defaultMeal(),editId:null,tab:"ai",scanMode:"teller"});$("camIn").click()};
+// only the camera opens; the sheet follows once a photo was taken (onPicked), so cancelling leaves you on the start page
+$("fabCam").onclick=()=>{Object.assign(sheet,{meal:defaultMeal(),editId:null,scanMode:"teller",picking:false});$("camIn").click()};
 $("camIn").addEventListener("change",()=>onPicked($("camIn")));
 $("galIn").addEventListener("change",()=>onPicked($("galIn")));
 $("sheetClose").onclick=closeSheet;
