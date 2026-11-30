@@ -220,6 +220,42 @@ html,body{overscroll-behavior-x:none}
 .w-goal{font-size:var(--t-footnote);color:var(--muted);margin-top:6px}
 .w-goal.done{color:var(--water)}
 .w-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+/* water and the creatine check share one row; the water card gets compact while the check is shown */
+.wc-row{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px;align-items:stretch;border-bottom:1px solid var(--hair)}
+.wc-row.solo{grid-template-columns:minmax(0,1fr)}
+.wc-row>.water{border-bottom:0}
+.wc-row:not(.solo) .water{gap:14px}
+.wc-row:not(.solo) .vessel{width:38px;height:104px}
+.wc-row:not(.solo) .w-amount{font-size:var(--t-title1)}
+.wc-row:not(.solo) .w-goal{font-size:var(--t-caption1)}
+.wc-row:not(.solo) .w-actions{gap:5px}
+.wc-row:not(.solo) .w-actions .pill{padding:0 9px;min-height:34px;font-size:var(--t-footnote)}
+.wc-row:not(.solo) .w-actions .pill svg{width:13px;height:13px}
+.creatine{display:flex;flex-direction:column;align-items:center;gap:6px;padding-block:22px;min-width:0;text-align:center}
+.cr-top{align-self:stretch;display:flex;justify-content:space-between;align-items:center;margin:-12px -12px -6px 0}
+.cr-top .icon-btn{color:var(--muted)}
+.cr-top .icon-btn svg{width:18px;height:18px}
+.cr-check{width:60px;height:60px;margin-top:6px;border-radius:50%;border:2px solid var(--hair-strong);background:none;color:color-mix(in srgb,var(--ink) 22%,transparent);display:grid;place-items:center;
+  transition:background 200ms var(--ease),border-color 200ms var(--ease),color 200ms var(--ease),transform 140ms var(--ease)}
+.cr-check svg{width:28px;height:28px}
+.cr-check:active{transform:scale(.92)}
+.cr-check[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);animation:crPop 360ms var(--ease)}
+@keyframes crPop{40%{transform:scale(1.08)}}
+.creatine.due .cr-check{border-color:#D9A43A;border-style:dashed;color:#C2922A}
+#crTime{width:auto;min-width:7.5em;text-align:right}
+.cr-dose{font-size:var(--t-subhead);font-weight:600;color:var(--ink)}
+.cr-state{font-size:var(--t-caption1);color:var(--muted);line-height:1.3;white-space:pre-line}
+.creatine.due .cr-state{color:#B8862E;font-weight:500}
+.creatine.done .cr-state{color:var(--ink)}
+/* narrow water card: the quick buttons drop their little icons so two still fit side by side */
+.wc-row:not(.solo) .water{container-type:inline-size}
+@container (max-width:178px){.w-actions .pill:not(.quiet) svg{display:none}.w-actions .pill:not(.quiet){padding:0 11px}}
+@container (max-width:140px){.vessel{display:none}}
+@media (max-width:359px){.wc-row{grid-template-columns:minmax(0,1fr) 92px;gap:10px}}
+/* styles without cards: a hairline between water and creatine */
+html:not([data-style="kraeftig"]) .wc-row:not(.solo) .creatine{border-left:1px solid var(--hair);padding-left:10px}
+/* very narrow phones: the big date title gives the day arrows room */
+@media (max-width:359px){html[data-style] .head .title{font-size:calc(var(--t-display) * .66)}}
 .pill{min-height:36px;padding:0 12px;flex:none;border-radius:var(--r-pill,999px);border:0;background:var(--sunk);color:var(--ink);font-size:var(--t-subhead);font-weight:500;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:6px;transition:background var(--dur),transform 120ms;position:relative}
 .pill::before{content:"";position:absolute;inset:-4px -2px}
 .pill:active{transform:scale(.96)}
@@ -611,6 +647,8 @@ html[data-style="kraeftig"] .macro .eyebrow i{display:none}
 html[data-style="kraeftig"] .macro .val{font-size:var(--t-title2);font-weight:600}
 html[data-style="kraeftig"] .macro .scale{--h:12px}
 html[data-style="kraeftig"] .m-left{color:color-mix(in srgb,var(--sc) 80%,var(--ink));font-weight:500}
+html[data-style="kraeftig"] .wc-row{border:0}
+html[data-style="kraeftig"] .creatine{background:var(--surface);border-radius:calc(24px * var(--rk,1));padding:18px 12px;box-shadow:var(--card-shadow)}
 html[data-style="kraeftig"] .water{background:var(--surface);border-radius:calc(24px * var(--rk,1));padding:18px;border:0;box-shadow:var(--card-shadow)}
 html[data-style="kraeftig"] .water .eyebrow{color:var(--water)}
 html[data-style="kraeftig"] .vessel{width:54px;height:132px;background:var(--surface);border-color:color-mix(in srgb,var(--water) 45%,transparent)}
@@ -656,7 +694,7 @@ html[data-style] .sentence-h{font-family:var(--f-display);font-size:var(--t-titl
 html[data-style] .sentence-h span{color:var(--muted);white-space:nowrap}
 html:is([data-style="store"],[data-style="glas"]) :is(.instrument,.h-section){background:var(--surface);border-radius:calc(28px * var(--rk,1));box-shadow:var(--tile-shadow)}
 html:is([data-style="store"],[data-style="glas"]) .instrument{padding:2px 24px;margin-top:14px}
-html:is([data-style="store"],[data-style="glas"]) .instrument>section:last-child{border-bottom:0}
+html:is([data-style="store"],[data-style="glas"]) .instrument>section:last-child,html:is([data-style="store"],[data-style="glas"]) .instrument>.wc-row{border-bottom:0}
 html:is([data-style="store"],[data-style="glas"]) .h-section{padding:24px;margin-top:14px;border-bottom:0}
 html:is([data-style="store"],[data-style="glas"]) :is(.instrument,.h-section) .eyebrow{color:var(--signal)}
 html:is([data-style="store"],[data-style="glas"]) .macro .eyebrow{color:var(--muted)}
@@ -832,6 +870,7 @@ window.KB=(function(){
         <div class="macro m-f"><span class="eyebrow"><i></i><span class="m-name">Fett</span></span><span class="val" id="fVal">0</span><div class="scale" id="fScale"><div class="ticks"></div><div class="fill"></div></div><span class="m-left num" id="fLeft"></span></div>
       </section>
 
+      <div class="wc-row" id="duoRow">
       <section class="water" id="waterCard" aria-label="Trinken">
         <div class="vessel" id="vessel" role="img"><div class="lvl" id="wLvl"></div><div class="grad"></div></div>
         <div class="w-info">
@@ -843,6 +882,13 @@ window.KB=(function(){
           <div class="w-actions" id="wQuick"></div>
         </div>
       </section>
+      <section class="creatine" id="crCard" aria-label="Kreatin">
+        <div class="cr-top"><span class="eyebrow">Kreatin</span><button class="icon-btn" id="crSet" aria-label="Kreatin einstellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
+        <button class="cr-check" id="crCheck" role="switch" aria-checked="false" aria-label="Kreatin heute genommen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <div class="cr-dose num" id="crDose">5 g</div>
+        <div class="cr-state" id="crState">Noch offen</div>
+      </section>
+      </div>
     </div>
 
     <section class="log" id="meals" aria-label="Mahlzeiten"></section>
@@ -961,7 +1007,7 @@ const PRESETS=[{ml:150,name:"Tasse",i:"cup"},{ml:200,name:"Kl. Glas",i:"glass"},
   {ml:500,name:"Flasche",i:"bottle"},{ml:750,name:"Sportflasche",i:"sport"},{ml:1000,name:"Liter",i:"carafe"}];
 const QUICK=[250,330,500];
 const iconForMl=ml=>(PRESETS.find(p=>p.ml===ml)||{i:ml>=750?"carafe":ml>=400?"bottle":"glass"}).i;
-const DEF_SETTINGS={goal:2000,p:110,c:230,f:70,water:2500,xmas:"auto",haptics:true,favs:[],dishes:[],look:{...KB.DEF_LOOK},show:{macros:true,water:true}};
+const DEF_SETTINGS={goal:2000,p:110,c:230,f:70,water:2500,xmas:"auto",haptics:true,creatine:{dose:5,time:"08:00",remind:true},favs:[],dishes:[],look:{...KB.DEF_LOOK},show:{macros:true,water:true,creatine:true}};
 // storage keys keep the app's former name so saved entries carry over
 const CACHE_KEY="kalorienbuch-v1";
 const nf=new Intl.NumberFormat("de-DE",{maximumFractionDigits:0});
@@ -976,8 +1022,8 @@ const today=()=>iso(new Date());
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:0};
 const reduceMotion=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-const mergeSettings=o=>{o=o||{};return{...DEF_SETTINGS,...o,favs:Array.isArray(o.favs)?o.favs:[],dishes:Array.isArray(o.dishes)?o.dishes:[],look:KB.migrate(o.look),show:{...DEF_SETTINGS.show,...(o.show||{})}}};
-const normDay=v=>Array.isArray(v)?{entries:v,water:[],weight:null}:{entries:Array.isArray(v&&v.entries)?v.entries:[],water:Array.isArray(v&&v.water)?v.water:[],weight:v&&typeof v.weight==="number"?v.weight:null};
+const mergeSettings=o=>{o=o||{};return{...DEF_SETTINGS,...o,creatine:{...DEF_SETTINGS.creatine,...(o.creatine&&typeof o.creatine==="object"?o.creatine:{})},favs:Array.isArray(o.favs)?o.favs:[],dishes:Array.isArray(o.dishes)?o.dishes:[],look:KB.migrate(o.look),show:{...DEF_SETTINGS.show,...(o.show||{})}}};
+const normDay=v=>Array.isArray(v)?{entries:v,water:[],weight:null,creatine:null}:{entries:Array.isArray(v&&v.entries)?v.entries:[],water:Array.isArray(v&&v.water)?v.water:[],weight:v&&typeof v.weight==="number"?v.weight:null,creatine:v&&typeof v.creatine==="number"?v.creatine:null};
 
 const state={days:{},settings:mergeSettings(),date:today(),mode:"local",view:"today",range:7,flash:null,hSel:null};
 let db=null,userId=null,sample=null,downloads=null,imageCaps=null;
@@ -1009,7 +1055,7 @@ function persist(docId,getBody){
   },500);
 }
 const day=(d,create)=>{if(!state.days[d]){const o=normDay(null);if(!create)return o;state.days[d]=o}return state.days[d]};
-function saveDay(date){const id="d-"+date;persist(id,()=>{const o=day(date);return{date,entries:o.entries,water:o.water,weight:o.weight}})}
+function saveDay(date){const id="d-"+date;persist(id,()=>{const o=day(date);return{date,entries:o.entries,water:o.water,weight:o.weight,creatine:o.creatine||null}})}
 function saveSettings(){persist("settings",()=>JSON.parse(JSON.stringify(state.settings)))}
 
 // outside Claude the worker can do the estimate with the owner's API key (see src/worker.js)
@@ -1170,6 +1216,7 @@ function renderToday(){
   $("wQuick").innerHTML=QUICK.map(ml=>'<button class="pill" data-water="'+ml+'" aria-label="'+ml+' ml hinzufügen">'+svgI(iconForMl(ml))+'<span>'+ml+'</span></button>').join("")+
     '<button class="pill quiet" data-water-more aria-label="Andere Menge">'+svgI("more")+'</button>';
   $("wUndo").disabled=!o.water.length;
+  renderCreatine(d,o);
   // meals
   const y=day(addDays(d,-1)).entries;
   $("meals").innerHTML='<h2 class="sentence-h store-only">Tagebuch. <span>'+(list.length?(n=>n===1?"1 Eintrag":n+" Einträge")(list.length)+" · "+nf.format(tot.k)+" kcal":"Noch nichts eingetragen")+'</span></h2>'+MEALS.map(m=>{
@@ -1312,6 +1359,7 @@ function renderMe(){
   '<section class="p-sec"><span class="eyebrow">Heute</span><div class="group">'+
     '<div class="field-row"><span class="lab">Makros zeigen</span><button class="switch" role="switch" data-show="macros" aria-checked="'+S.show.macros+'" aria-label="Makros zeigen"></button></div>'+
     '<div class="field-row"><span class="lab">Trinken zeigen</span><button class="switch" role="switch" data-show="water" aria-checked="'+S.show.water+'" aria-label="Trinken zeigen"></button></div>'+
+    '<div class="field-row"><span class="lab">Kreatin zeigen</span><button class="switch" role="switch" data-show="creatine" aria-checked="'+(S.show.creatine!==false)+'" aria-label="Kreatin zeigen"></button></div>'+
   '</div></section>'+
 
   (sample&&sample.remote?'<section class="p-sec"><span class="eyebrow">KI-Scanner</span><div class="group"><div class="field-row"><label for="aiCode">Zugangscode</label><input id="aiCode" type="password" autocomplete="off" style="width:150px" placeholder="'+(getCode()?"gespeichert":"eingeben")+'"></div></div>'+
@@ -1357,6 +1405,45 @@ function showView(v,animate,dir){
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.view===v)));placeThumb();
   if(v==="history")renderHistory();if(v==="me")renderMe();
   $("scroller").scrollTop=0;
+}
+
+// ---------- creatine: one check a day, with an in-app reminder after the chosen time ----------
+const hm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||"");return m?(+m[1])*60+(+m[2]):480};
+function crDue(){const c=state.settings.creatine,o=day(today());if(!state.settings.show.creatine||!c.remind||o.creatine)return false;const n=new Date();return n.getHours()*60+n.getMinutes()>=hm(c.time)}
+function renderCreatine(d,o){
+  const S=state.settings,c=S.creatine,on=!!S.show.creatine,card=$("crCard");
+  card.hidden=!on;$("duoRow").classList.toggle("solo",!on||!S.show.water);$("duoRow").hidden=!on&&!S.show.water;
+  if(!on)return;
+  const t=today(),done=!!o.creatine,due=d===t&&crDue();
+  $("crCheck").setAttribute("aria-checked",String(done));
+  $("crDose").textContent=nf1.format(c.dose)+" g";
+  const time=x=>new Date(x).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  $("crState").textContent=done?(d===t?"Genommen\n"+time(o.creatine):"Genommen"):d>t?"–":d<t?"Nicht abgehakt":due?"Fällig seit "+c.time:c.remind?"Erinnerung "+c.time:"Noch offen";
+  card.classList.toggle("done",done);card.classList.toggle("due",due);
+}
+function toggleCreatine(){
+  const d=state.date;if(d>today())return;const o=day(d,true);
+  o.creatine=o.creatine?null:Date.now();saveDay(d);renderToday();haptic(o.creatine?"ok":"tick");
+}
+// a calendar entry with an alarm reminds you even when the app is closed (web apps cannot schedule notifications on the iPhone)
+function creatineCalendar(){
+  const c=state.settings.creatine,t=(c.time||"08:00").replace(":",""),dt=today().replace(/-/g,"");
+  // a separate window, so the app stays open while the calendar asks to add the entry
+  if(/^https?:$/.test(location.protocol)&&state.mode!=="db"){const u="/api/reminder.ics?t="+encodeURIComponent(c.time)+"&g="+encodeURIComponent(c.dose)+"&d="+dt;if(!window.open(u,"_blank"))location.href=u;return}
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Macrolight//DE","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:macrolight-kreatin-"+dt+"@macrolight",
+    "DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART:"+dt+"T"+t+"00","DURATION:PT5M","RRULE:FREQ=DAILY",
+    "SUMMARY:Kreatin nehmen ("+nf1.format(c.dose)+" g)","DESCRIPTION:In Macrolight abhaken.","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Kreatin nehmen","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  if(downloads){downloads.save({filename:"kreatin-erinnerung.ics",data:ics}).then(r=>{if(r&&r.saved)toast("Kalender-Datei gespeichert. Öffne sie, um die Erinnerung einzutragen.")}).catch(()=>toast("Datei nicht gespeichert"));return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="kreatin-erinnerung.ics";document.body.appendChild(a);a.click();a.remove();
+}
+// once a day, when the app is opened after the reminder time and nothing is checked yet
+const CR_TOAST="macrolight-cr-toast";let crWasDue=null;
+function creatineReminder(){
+  const due=crDue();if(due!==crWasDue){crWasDue=due;if(state.date===today())renderToday()}
+  if(!due||document.visibilityState!=="visible")return;
+  let last="";try{last=localStorage.getItem(CR_TOAST)||""}catch(e){}
+  if(last===today())return;try{localStorage.setItem(CR_TOAST,today())}catch(e){}
+  toast("Zeit für dein Kreatin ("+nf1.format(state.settings.creatine.dose)+" g)");
 }
 
 // ---------- entries ----------
@@ -1613,6 +1700,17 @@ function drawSheet(){
         '<button class="add-row" id="dishAddItem">'+svgI("plus")+'<span>Zutat hinzufügen</span></button></div></div>'+
       '<button class="primary" id="dishSave">Gericht sichern</button>'+(d.id?'<button class="text-btn danger" id="dishDelete">Gericht löschen</button>':'');
     $("dName").addEventListener("input",ev=>{sheet.dish.name=ev.target.value});
+  }else if(sheet.view==="creatine"){
+    const c=state.settings.creatine;$("sheetTitle").textContent="Kreatin";
+    b.innerHTML='<div class="group">'+
+        '<div class="field-row"><label for="crDoseIn">Tagesdosis</label><input id="crDoseIn" class="num" inputmode="decimal" value="'+nf1.format(c.dose)+'"><span class="unit">g</span></div>'+
+        '<div class="field-row"><span class="lab">Erinnerung</span><button class="switch" role="switch" id="crRemind" aria-checked="'+!!c.remind+'" aria-label="Erinnerung"></button></div>'+
+        '<div class="field-row"'+(c.remind?'':' hidden')+' id="crTimeRow"><label for="crTime">Uhrzeit</label><input id="crTime" type="time" class="num" value="'+esc(c.time)+'"></div>'+
+      '</div>'+
+      '<p class="note">Nach der Uhrzeit färbt sich die Kreatin-Karte, bis du abhakst, und beim Öffnen der App kommt einmal am Tag ein kurzer Hinweis.</p>'+
+      '<button class="secondary" id="crCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Im Kalender eintragen</button>'+
+      '<p class="note">Für eine Mitteilung auf dem Handy, auch wenn Macrolight geschlossen ist: Das legt einen täglichen Termin mit Alarm um '+esc(c.time)+' Uhr in deinem Kalender an. Web-Apps dürfen auf dem iPhone selbst keine geplanten Mitteilungen senden.</p>'+
+      '<p class="note">Die Karte blendest du unter Profil → Heute aus.</p>';
   }else if(sheet.view==="water"){
     const o=day(state.date),w=waterSum(state.date),g=state.settings.water;
     $("sheetTitle").textContent="Trinken";
@@ -1760,6 +1858,9 @@ let segDragged=false;
 
 // a quiet tick for every choice made with a control
 document.addEventListener("click",e=>{if(e.target.closest(".switch,.ttabs button,.sw,.bgopt,.fontopt,.fav-btn,.seg button,[data-water],.preset,.chipline .pill,#fab,#prevDay,#nextDay,#dateTitle"))haptic()},true);
+$("crCheck").addEventListener("click",toggleCreatine);
+$("crSet").addEventListener("click",()=>openSheet("creatine",{}));
+document.addEventListener("visibilitychange",creatineReminder);
 $("waterCard").addEventListener("click",e=>{
   const w=e.target.closest("[data-water]");if(w){addWater(+w.dataset.water);return}
   if(e.target.closest("[data-water-more]")){openSheet("water",{});return}
@@ -1857,12 +1958,16 @@ $("sheetBody").addEventListener("click",e=>{
     addEntry({...it,meal:sheet.meal});
     if(sheet.ownBook){dishes().unshift({id:uid(),name:n,items:[asItem(it)]});saveSettings();toast(n+" ist im Kochbuch")}
     sheet.ownBook=false;closeSheet();return}
+  if(t.closest("#crRemind")){const c=state.settings.creatine;c.remind=!c.remind;t.closest("#crRemind").setAttribute("aria-checked",String(c.remind));$("crTimeRow").hidden=!c.remind;saveSettings();crWasDue=null;renderToday();return}
+  if(t.closest("#crCal")){creatineCalendar();return}
   if(t.closest("#photoDel")){setPhoto(null);sheet.est=null;sheet.hint="";sheet.estErr="";drawSheet();return}
   if(t.closest("#aiGo")){runEstimate();return}
   if(t.closest("#aiAdd")){const sel=sheet.est.filter(x=>x.on);sel.forEach(x=>addEntry({name:x.name,kcal:x.kcal,p:x.p,c:x.c,f:x.f,meal:sheet.meal,...(x.per?{g:x.g,per:x.per}:{})}));
     sheet.est=null;sheet.estText="";setPhoto(null);closeSheet();return}
 });
-$("sheetBody").addEventListener("change",e=>{const c=e.target.closest("[data-est]");if(c){sheet.est[+c.dataset.est].on=c.checked;drawSheet()}});
+$("sheetBody").addEventListener("change",e=>{
+  if(e.target.id==="crDoseIn"){const v=num(e.target.value);if(!(v>0&&v<=50)){e.target.value=nf1.format(state.settings.creatine.dose);toast("Bitte eine Dosis zwischen 0,1 und 50 g");return}state.settings.creatine.dose=Math.round(v*10)/10;saveSettings();renderToday();return}
+  if(e.target.id==="crTime"&&/^\d{2}:\d{2}$/.test(e.target.value)){state.settings.creatine.time=e.target.value;saveSettings();crWasDue=null;renderToday();drawSheet();return}const c=e.target.closest("[data-est]");if(c){sheet.est[+c.dataset.est].on=c.checked;drawSheet()}});
 
 let toastTimer;
 function toast(msg,undo){
@@ -1889,11 +1994,11 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 
 // day rollover while the app stays open
 let lastToday=today();
-setInterval(()=>{const t=today();if(t!==lastToday){if(state.date===lastToday)state.date=t;lastToday=t;renderAll()}},60000);
+setInterval(()=>{const t=today();if(t!==lastToday){if(state.date===lastToday)state.date=t;lastToday=t;renderAll()}creatineReminder()},60000);
 
 // a hairline under the top bar once the page has scrolled under it
 {const sc=$("scroller"),edge=()=>{const on=sc.scrollTop>4?"1":"0";if(sc.dataset.top!==on){sc.dataset.top=on;$("topbar").classList.toggle("scrolled",on==="1")}};sc.addEventListener("scroll",edge,{passive:true});edge()}
-cacheRead();KB.applyLook(state.settings.look);applyXmas();renderToday();requestAnimationFrame(placeThumb);showView(state.view);connect();
+cacheRead();KB.applyLook(state.settings.look);applyXmas();renderToday();setTimeout(creatineReminder,1200);requestAnimationFrame(placeThumb);showView(state.view);connect();
 })();
 </script>
 <script>

@@ -11,6 +11,7 @@ Kalorien-, Makro- und Trinkzähler fürs Handy. Eine einzige HTML-Seite ohne Bui
 - Favoriten: Lebensmittel mit dem Stern merken, sie stehen beim Eintragen ganz oben
 - Kochbuch: Gerichte aus einzelnen Zutaten zusammenstellen, direkt eingeben oder eine ganze Mahlzeit aus dem Tagebuch übernehmen, dann mit einem Tipp als ½, 1, 1½ oder 2 Portionen eintragen
 - Trinkzähler mit 150, 200, 250, 330, 500, 750 und 1000 ml
+- Kreatin-Check: einmal am Tag abhaken, Dosis einstellbar; nach der Erinnerungszeit wird die Karte markiert und beim Öffnen kommt ein Hinweis. "Im Kalender eintragen" legt einen täglichen Termin mit Alarm an (`/api/reminder.ics`), weil Web-Apps auf dem iPhone keine geplanten Mitteilungen senden können
 - Verlauf über 7 oder 30 Tage für Kalorien und Trinken, Gewichtskurve
 - Vier Stile: Kräftig (Standard, farbige Karten auf Creme), Klar (ruhig, ohne Karten), Glas (Milchglas über Farbflächen) und Weiß (deckende weiße Kacheln)
 - Schalter neben „Darstellung“ im Profil blendet Farben, Stil und Schrift aus, wenn man sie nicht braucht

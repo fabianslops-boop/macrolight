@@ -101,11 +101,29 @@ async function estimate(request, env) {
   }
 }
 
+// A daily calendar entry with an alarm: the iPhone shows "add to calendar" for text/calendar,
+// and the calendar reminds even when the web app is closed. Only the time, dose and date come in, all validated.
+function reminderIcs(url) {
+  const t = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(url.searchParams.get("t") || "08:00");
+  const g = Number(String(url.searchParams.get("g") || "5").replace(",", "."));
+  const d = /^\d{8}$/.test(url.searchParams.get("d") || "") ? url.searchParams.get("d") : new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  if (!t || !(g > 0 && g <= 50)) return new Response("bad request", { status: 400 });
+  const dose = String(Math.round(g * 10) / 10).replace(".", ",");
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Macrolight//DE", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+    "UID:macrolight-kreatin-" + d + "@macrolight", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z",
+    "DTSTART:" + d + "T" + t[1] + t[2] + "00", "DURATION:PT5M", "RRULE:FREQ=DAILY",
+    "SUMMARY:Kreatin nehmen (" + dose + " g)", "DESCRIPTION:In Macrolight abhaken.",
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Kreatin nehmen", "TRIGGER:PT0M", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  return new Response(ics, { headers: { "content-type": "text/calendar; charset=utf-8", "content-disposition": 'inline; filename="kreatin-erinnerung.ics"', "cache-control": "no-store" } });
+}
+
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
     if (path === "/api/status") return json({ enabled: !!(env.ANTHROPIC_API_KEY && env.ACCESS_CODE) });
     if (path === "/api/estimate") return estimate(request, env);
+    if (path === "/api/reminder.ics") return reminderIcs(new URL(request.url));
     if (path.startsWith("/api/")) return json({ error: "not_found" }, 404);
     return env.ASSETS.fetch(request);
   },
