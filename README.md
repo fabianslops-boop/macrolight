@@ -70,6 +70,7 @@ public/
   manifest-dark.webmanifest  dasselbe mit dunklem Symbol
   icons/                 App-Icons (hell und dunkel)
   vendor/                Scanner-Bibliothek für iPhone (barcode-detector, zxing-wasm), selbst ausgeliefert
+  fonts/                 die wählbaren Schriften (lateinischer Teil, SIL OFL), selbst ausgeliefert statt von Google
   _headers               Sicherheits-Header für alle Seiten
 src/worker.js            /api/status, /api/estimate und /api/reminder.ics, sonst die Dateien aus public/
 wrangler.jsonc           Cloudflare-Konfiguration
