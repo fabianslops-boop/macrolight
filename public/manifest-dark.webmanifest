@@ -1,0 +1,29 @@
+{
+  "name": "Macrolight",
+  "short_name": "Macrolight",
+  "description": "Kalorien, Makros und Trinkmenge im Blick.",
+  "lang": "de",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0C0D11",
+  "theme_color": "#14243B",
+  "icons": [
+    {
+      "src": "/icons/icon-192-dark.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512-dark.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512-dark.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

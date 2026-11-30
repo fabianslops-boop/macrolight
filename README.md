@@ -20,6 +20,9 @@ Kalorien-, Makro- und Trinkzähler fürs Handy. Eine einzige HTML-Seite ohne Bui
 - Gesten: zwischen Heute, Verlauf und Profil wischen; über die Leiste unten und über alle Segment-Schalter ziehen
 - Haptisches Feedback (Android per Vibration, iPhone ab iOS 18 über den System-Schalter), im Profil abschaltbar
 - Lässt sich als App zum Home-Bildschirm hinzufügen und funktioniert offline
+- App-Symbol hell oder dunkel (Profil → App-Symbol). Das iPhone übernimmt es nur beim Hinzufügen zum Home-Bildschirm; `/?icon=dunkel` stellt es in Safari direkt ein
+- Sicherung: Profil → Daten speichert alle Tage, Gerichte, Favoriten und Einstellungen als JSON-Datei und spielt sie wieder ein
+- Deutsche Zahlen: „1.200“ ist 1200, „72,5“ ist 72,5. Negative und unrealistische Werte werden abgefangen
 
 ## Design: Calm Precision
 

@@ -14,6 +14,7 @@
 <link rel="icon" type="image/svg+xml" href="/icons/logo.svg?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">
+<script>try{var ic=new URLSearchParams(location.search).get("icon");if(ic==="dunkel"||ic==="hell"){localStorage.setItem("macrolight-icon",ic);history.replaceState(null,"",location.pathname)}if(localStorage.getItem("macrolight-icon")==="dunkel"){document.querySelector('link[rel="apple-touch-icon"]').href="/icons/apple-touch-icon-dark.png?v=2";document.querySelector('link[rel="manifest"]').href="/manifest-dark.webmanifest";document.querySelector('link[rel="icon"][type="image/png"]').href="/icons/icon-192-dark.png?v=2"}}catch(e){}</script>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Macrolight</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -243,6 +244,7 @@ html,body{overscroll-behavior-x:none}
 @keyframes crPop{40%{transform:scale(1.08)}}
 .creatine.due .cr-check{border-color:#D9A43A;border-style:dashed;color:#C2922A}
 #crTime{width:auto;min-width:7.5em;text-align:right}
+.cal-link{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .cr-dose{font-size:var(--t-subhead);font-weight:600;color:var(--ink)}
 .cr-state{font-size:var(--t-caption1);color:var(--muted);line-height:1.3;white-space:pre-line}
 .creatine.due .cr-state{color:#B8862E;font-weight:500}
@@ -419,6 +421,11 @@ html[data-style="glas"] .dock-wrap{background:var(--glass);-webkit-backdrop-filt
 .bgopt span{height:36px;border-radius:calc(8px * var(--rk,1));box-shadow:inset 0 0 0 1px var(--line)}
 .bgopt[aria-pressed="true"]{color:var(--ink);font-weight:600}
 .bgopt[aria-pressed="true"] span{box-shadow:inset 0 0 0 2px var(--accent)}
+.iconopts{display:flex;gap:18px;padding:14px 16px 12px}
+.iconopt{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;font-size:var(--t-caption1);color:var(--muted);min-width:var(--hit);cursor:pointer}
+.iconopt img{width:60px;height:60px;border-radius:14px;display:block;box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(0,0,0,.08);transition:box-shadow .2s var(--ease)}
+.iconopt[aria-pressed="true"]{color:var(--ink);font-weight:600}
+.iconopt[aria-pressed="true"] img{box-shadow:0 0 0 2px var(--surface,#fff),0 0 0 4px var(--accent)}
 .fontopt{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;border:0;background:none;padding:0 16px;text-align:left;position:relative;color:var(--ink)}
 .fontopt+.fontopt::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--hair)}
 .fontopt .fn1{font-size:var(--t-title3);letter-spacing:-.01em}
@@ -433,6 +440,7 @@ details.calc[open]>summary svg{transform:rotate(90deg)}
 .calc-res .h-figure{font-size:var(--t-title1)}
 .text-btn{border:0;background:none;color:var(--accent);font-size:var(--t-body);font-weight:500;min-height:var(--hit);padding:0 4px}
 .text-btn.wide{width:100%;text-align:left;padding:0 16px;min-height:50px}
+a.text-btn{display:flex;align-items:center;text-decoration:none}
 
 /* ---------- sheet ---------- */
 .overlay{position:fixed;inset:0;z-index:20;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center;animation:fade 200ms var(--ease)}
@@ -594,6 +602,7 @@ html[data-xmas="1"] .add-fab>svg:not(.xmas-hat){transform:translateY(5px)}
 /* ---------- parts every style has, kept quiet outside the rich style ---------- */
 .rich-only,.m-ic,.meal-ic{display:none}
 .m-left{font-size:var(--t-caption1);color:var(--muted)}
+.m-left.over,html[data-style="kraeftig"] .m-left.over{color:var(--over)}
 .m-name{overflow:hidden;text-overflow:ellipsis}
 .title,.sentence-h,.empty-state b,#sheetTitle,.link-card b{text-wrap:balance}
 .note,.p-note,.tip,.empty-state span,.hint,.err,.scan-msg{text-wrap:pretty}
@@ -1020,10 +1029,45 @@ const parseIso=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,
 const addDays=(s,n)=>{const d=parseIso(s);d.setDate(d.getDate()+n);return iso(d)};
 const today=()=>iso(new Date());
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:0};
+// numbers typed by the user, German style: "1.200" = 1200, "1,5" = 1.5, "1.200,5" = 1200.5
+const num=v=>{if(typeof v==="number")return isFinite(v)?v:0;let t=String(v==null?"":v).trim().replace(/[\s\u00a0\u202f']/g,"");
+  if(/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,"").replace(",",".");else t=t.replace(",",".");
+  const n=parseFloat(t);return isFinite(n)?n:0};
+// numbers coming from data (Open Food Facts, AI results): a dot is always a decimal point
+const numData=v=>{const n=typeof v==="number"?v:parseFloat(String(v==null?"":v).replace(",","."));return isFinite(n)?n:0};
+const nonNeg=v=>Math.max(0,num(v));
+const deNum=v=>String(Math.round(v*10)/10).replace(".",",");
 const reduceMotion=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-const mergeSettings=o=>{o=o||{};return{...DEF_SETTINGS,...o,creatine:{...DEF_SETTINGS.creatine,...(o.creatine&&typeof o.creatine==="object"?o.creatine:{})},favs:Array.isArray(o.favs)?o.favs:[],dishes:Array.isArray(o.dishes)?o.dishes:[],look:KB.migrate(o.look),show:{...DEF_SETTINGS.show,...(o.show||{})}}};
-const normDay=v=>Array.isArray(v)?{entries:v,water:[],weight:null,creatine:null}:{entries:Array.isArray(v&&v.entries)?v.entries:[],water:Array.isArray(v&&v.water)?v.water:[],weight:v&&typeof v.weight==="number"?v.weight:null,creatine:v&&typeof v.creatine==="number"?v.creatine:null};
+// goals are numbers within sensible limits, otherwise the default
+const GOAL_LIMITS={goal:[800,10000],water:[250,10000],p:[0,1000],c:[0,2000],f:[0,1000]};
+const mergeSettings=o=>{o=o&&typeof o==="object"?o:{};const g={};
+  Object.keys(GOAL_LIMITS).forEach(k=>{const v=finite(o[k],NaN),[lo,hi]=GOAL_LIMITS[k];g[k]=isFinite(v)&&v>=lo&&v<=hi?Math.round(v):DEF_SETTINGS[k]});
+  const cr={...DEF_SETTINGS.creatine,...(o.creatine&&typeof o.creatine==="object"?o.creatine:{})};cr.dose=finite(cr.dose,5)>=0.1&&finite(cr.dose,5)<=50?Math.round(finite(cr.dose,5)*10)/10:5;if(!/^\d{2}:\d{2}$/.test(cr.time||""))cr.time="08:00";cr.remind=cr.remind!==false;
+  return{...DEF_SETTINGS,...o,...g,creatine:cr,
+  favs:Array.isArray(o.favs)?o.favs.filter(f=>f&&typeof f==="object"&&f.name):[],
+  dishes:Array.isArray(o.dishes)?o.dishes.filter(d=>d&&typeof d==="object"&&d.name&&Array.isArray(d.items)).map(d=>({...d,items:d.items.filter(x=>x&&typeof x==="object")})):[],look:KB.migrate(o.look),show:{...DEF_SETTINGS.show,...(o.show||{})}}};
+const finite=(v,d)=>{const n=typeof v==="number"?v:parseFloat(v);return isFinite(n)?n:d};
+const MEAL_IDS=["fruehstueck","mittag","abend","snacks"];
+function cleanEntry(e){
+  if(!e||typeof e!=="object")return null;
+  const o={...e,id:String(e.id||uid()),name:String(e.name==null?"Eintrag":e.name).slice(0,80),kcal:Math.max(0,Math.round(finite(e.kcal,0))),
+    p:Math.max(0,finite(e.p,0)),c:Math.max(0,finite(e.c,0)),f:Math.max(0,finite(e.f,0)),meal:MEAL_IDS.includes(e.meal)?e.meal:"snacks"};
+  if(e.t!=null)o.t=finite(e.t,0);
+  if(e.g!=null){const g=finite(e.g,0);if(g>0)o.g=g;else delete o.g}
+  if(e.per&&typeof e.per==="object")o.per={k:Math.max(0,finite(e.per.k,0)),p:Math.max(0,finite(e.per.p,0)),c:Math.max(0,finite(e.per.c,0)),f:Math.max(0,finite(e.per.f,0)),pg:Math.max(1,finite(e.per.pg,100)),pl:String(e.per.pl||"Portion").slice(0,20)};
+  else delete o.per;
+  if(Array.isArray(e.items))o.items=e.items.filter(x=>x&&typeof x==="object").map(x=>({...x,name:String(x.name||"").slice(0,80),kcal:Math.max(0,Math.round(finite(x.kcal,0))),p:Math.max(0,finite(x.p,0)),c:Math.max(0,finite(x.c,0)),f:Math.max(0,finite(x.f,0))}));
+  else delete o.items;
+  return o;
+}
+const cleanDrink=w=>w&&typeof w==="object"&&finite(w.ml,0)>0?{id:String(w.id||uid()),ml:Math.round(finite(w.ml,0)),t:finite(w.t,0)}:null;
+const normDay=v=>{
+  const src=Array.isArray(v)?{entries:v}:(v&&typeof v==="object"?v:{});
+  const w=finite(src.weight,null),c=finite(src.creatine,null);
+  return{entries:(Array.isArray(src.entries)?src.entries:[]).map(cleanEntry).filter(Boolean),
+    water:(Array.isArray(src.water)?src.water:[]).map(cleanDrink).filter(Boolean),
+    weight:w!=null&&w>20&&w<400?w:null,creatine:c!=null&&c>0?c:null};
+};
 
 const state={days:{},settings:mergeSettings(),date:today(),mode:"local",view:"today",range:7,flash:null,hSel:null};
 let db=null,userId=null,sample=null,downloads=null,imageCaps=null;
@@ -1033,9 +1077,32 @@ const LABEL_PROMPT="Das Foto zeigt die Nährwerttabelle oder Verpackung eines Le
 const dirty=new Set();
 
 // ---------- persistence ----------
-function cacheWrite(){try{localStorage.setItem(CACHE_KEY,JSON.stringify({days:state.days,settings:state.settings}))}catch(e){}}
-function cacheRead(){try{const o=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(o){state.days={};Object.keys(o.days||{}).forEach(k=>state.days[k]=normDay(o.days[k]));state.settings=mergeSettings(o.settings)}}catch(e){}
-  try{const v=localStorage.getItem("kalorienbuch-view");if(v==="today"||v==="history"||v==="me")state.view=v}catch(e){}}
+let writeWarned=false,lastWritten=null;
+function cacheWrite(){
+  try{
+    // another tab may have written meanwhile: keep the days only it knows
+    const raw=localStorage.getItem(CACHE_KEY);
+    if(raw&&raw!==lastWritten){try{const o=JSON.parse(raw);if(o&&o.days)Object.keys(o.days).forEach(k=>{if(!state.days[k])state.days[k]=normDay(o.days[k])})}catch(e){}}
+    const out=JSON.stringify({v:2,days:state.days,settings:state.settings});
+    localStorage.setItem(CACHE_KEY,out);lastWritten=out;
+  }catch(e){
+    if(!writeWarned){writeWarned=true;toast(e&&e.name==="QuotaExceededError"?"Speicher voll. Bitte unter Profil → Daten eine Sicherung erstellen.":"Speichern auf diesem Gerät nicht möglich. Bitte eine Sicherung erstellen.")}
+  }
+}
+function cacheRead(keepView){
+  if(!keepView)try{const v=localStorage.getItem("kalorienbuch-view");if(v==="today"||v==="history"||v==="me")state.view=v}catch(e){}
+  let raw=null;try{raw=localStorage.getItem(CACHE_KEY)}catch(e){return}
+  if(!raw)return;
+  let o=null;try{o=JSON.parse(raw)}catch(e){
+    // damaged data is kept aside instead of being overwritten by the next tap
+    try{localStorage.setItem(CACHE_KEY+"-beschaedigt-"+Date.now(),raw)}catch(e2){}
+    setTimeout(()=>toast("Gespeicherte Daten waren beschädigt. Eine Kopie wurde aufbewahrt."),800);return;
+  }
+  if(o&&typeof o==="object"){state.days={};Object.keys(o.days||{}).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k))state.days[k]=normDay(o.days[k])});state.settings=mergeSettings(o.settings);lastWritten=raw}
+}
+// another tab of the app saved something: take it over instead of overwriting it later
+addEventListener("storage",e=>{if(e.key!==CACHE_KEY||state.mode==="db"||!e.newValue)return;cacheRead(true);renderAll()});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()}).catch(()=>{})}catch(e){}
 const timers={},chains={};
 function persist(docId,getBody){
   cacheWrite();
@@ -1123,7 +1190,7 @@ function applyImageCaps(){
 }
 
 // ---------- calc ----------
-const sum=list=>list.reduce((a,e)=>({k:a.k+e.kcal,p:a.p+(e.p||0),c:a.c+(e.c||0),f:a.f+(e.f||0)}),{k:0,p:0,c:0,f:0});
+const sum=list=>list.reduce((a,e)=>({k:a.k+(+e.kcal||0),p:a.p+(e.p||0),c:a.c+(e.c||0),f:a.f+(e.f||0)}),{k:0,p:0,c:0,f:0});
 const waterSum=d=>day(d).water.reduce((a,w)=>a+w.ml,0);
 function defaultMeal(){const h=new Date().getHours()+new Date().getMinutes()/60;return h<10.5?"fruehstueck":h<14.5?"mittag":h<17.5?"snacks":"abend"}
 function fromFood(f,g){const r=g/100;return{name:f.name,kcal:Math.round(f.k*r),p:+(f.p*r).toFixed(1),c:+(f.c*r).toFixed(1),f:+(f.f*r).toFixed(1),g:Math.round(g),per:{k:f.k,p:f.p,c:f.c,f:f.f,pg:f.pg,pl:f.pl}}}
@@ -1197,8 +1264,10 @@ function renderToday(){
   $("macroBox").hidden=!S.show.macros;
   [["p","pVal","pScale"],["c","cVal","cScale"],["f","fVal","fScale"]].forEach(([k,v,s])=>{
     $(v).innerHTML=nf.format(tot[k])+' <small>/ '+nf.format(S[k])+' g</small>';
-    setScale($(s),tot[k]/Math.max(S[k],1),false);
-    const rest=Math.round(S[k]-tot[k]);$(k+"Left").textContent=rest>0?"noch "+nf.format(rest)+" g":"Ziel erreicht";
+    const rest=Math.round(S[k]-tot[k]),over=k!=="p"&&rest<0;
+    setScale($(s),tot[k]/Math.max(S[k],1),over);
+    $(k+"Left").textContent=rest>0?"noch "+nf.format(rest)+" g":over?nf.format(-rest)+" g über Ziel":"Ziel erreicht";
+    $(k+"Left").classList.toggle("over",over);
   });
   // how the day's calories split across the meals
   const share=MEALS.map((m,i)=>({i,k:sum(list.filter(e=>e.meal===m.id)).k}));
@@ -1276,15 +1345,17 @@ function renderHistory(){
   const S=state.settings,n=state.range,t=today(),days=[];for(let i=n-1;i>=0;i--)days.push(addDays(t,-i));
   const seg=$("rangeSeg");[...seg.querySelectorAll("button")].forEach((b,i)=>{const on=+b.dataset.range===n;b.setAttribute("aria-pressed",String(on));if(on)seg.style.setProperty("--i",i)});
   const kc=days.map(d=>sum(day(d).entries).k),wa=days.map(waterSum);
-  const logged=kc.filter(v=>v>0),wlog=wa.filter(v=>v>0);
-  const avg=logged.length?logged.reduce((a,b)=>a+b,0)/logged.length:0,inGoal=logged.filter(v=>v<=S.goal*1.05).length;
+  // today is still running: it is drawn in the chart but kept out of the averages
+  const past=days.map((d,i)=>i).filter(i=>days[i]!==t),pk=past.map(i=>kc[i]),pw=past.map(i=>wa[i]);
+  const logged=pk.filter(v=>v>0),wlog=pw.filter(v=>v>0),todayK=kc[days.length-1];
+  const avg=logged.length?logged.reduce((a,b)=>a+b,0)/logged.length:0,inGoal=logged.filter(v=>v>=S.goal*.9&&v<=S.goal*1.1).length;
   $("kcalAvg").innerHTML=avg?nf.format(avg)+'<span class="unit">kcal am Tag</span>':'–';
-  $("kcalNote").textContent=logged.length?logged.length+" von "+n+" Tagen erfasst · "+inGoal+" im Ziel":"Noch keine Einträge in diesem Zeitraum";
+  $("kcalNote").textContent=logged.length?logged.length+" von "+past.length+" Tagen erfasst · "+inGoal+" im Zielbereich"+(todayK>0?" · heute bisher "+nf.format(todayK):""):(todayK>0?"Heute bisher "+nf.format(todayK)+" kcal":"Noch keine Einträge in diesem Zeitraum");
   $("kcalHint").textContent="Ziel "+nf.format(S.goal);
   lineChart($("kcalChart"),days,kc,S.goal,{fmt:v=>nf.format(v),overMark:true});
-  const wavg=wlog.length?wlog.reduce((a,b)=>a+b,0)/wlog.length:0,wGoalDays=wa.filter(v=>v>=S.water).length;
+  const wavg=wlog.length?wlog.reduce((a,b)=>a+b,0)/wlog.length:0,wGoalDays=pw.filter(v=>v>=S.water&&v>0).length;
   $("waterAvg").innerHTML=wavg?nf1.format(wavg/1000)+'<span class="unit">l am Tag</span>':'–';
-  $("waterNote").textContent=wlog.length?"Tagesziel an "+wGoalDays+" von "+n+" Tagen erreicht":"Noch nichts getrunken in diesem Zeitraum";
+  $("waterNote").textContent=wlog.length?"Tagesziel an "+wGoalDays+" von "+past.length+" Tagen erreicht":(wa[days.length-1]>0?"Heute bisher "+nf1.format(wa[days.length-1]/1000)+" l":"Noch nichts getrunken in diesem Zeitraum");
   $("waterHint").textContent="Ziel "+nf1.format(S.water/1000)+" l";
   waterChart($("waterChart"),days,wa,S.water);
   renderWeight();
@@ -1313,7 +1384,7 @@ function renderWeight(){
   }
   const rec=all.slice(-5).reverse();
   $("weightList").innerHTML=rec.map((p,i)=>{const prev=all[all.length-2-i],dl=prev?p.v-prev.v:null;
-    return '<li><span>'+esc(fd(p.d))+'</span><span style="flex:1;text-align:right">'+nf1f.format(p.v)+' kg</span><span class="d">'+(dl==null?"":(Math.abs(dl)<.05?"±0,0":(dl>0?"+":"−")+nf1f.format(Math.abs(dl))))+'</span></li>'}).join("");
+    return '<li data-wday="'+p.d+'" role="button" tabindex="0" aria-label="Gewicht vom '+esc(fd(p.d))+' ändern"><span>'+esc(fd(p.d))+'</span><span style="flex:1;text-align:right">'+nf1f.format(p.v)+' kg</span><span class="d">'+(dl==null?"":(Math.abs(dl)<.05?"±0,0":(dl>0?"+":"−")+nf1f.format(Math.abs(dl))))+'</span></li>'}).join("");
 }
 
 // ---------- render: profile ----------
@@ -1329,7 +1400,7 @@ function renderMe(){
     '<div class="field-row"><span class="lab">Geschlecht</span><select id="cSex" aria-label="Geschlecht"><option value="w">weiblich</option><option value="m">männlich</option></select></div>'+
     '<div class="field-row"><label for="cAge">Alter</label><input id="cAge" inputmode="numeric" value="30"><span class="unit">J.</span></div>'+
     '<div class="field-row"><label for="cH">Größe</label><input id="cH" inputmode="numeric" value="170"><span class="unit">cm</span></div>'+
-    '<div class="field-row"><label for="cW">Gewicht</label><input id="cW" inputmode="decimal" value="70"><span class="unit">kg</span></div>'+
+    '<div class="field-row"><label for="cW">Gewicht</label><input id="cW" inputmode="decimal" value="'+(()=>{const ks=Object.keys(state.days).filter(d=>state.days[d].weight!=null).sort();return ks.length?deNum(state.days[ks[ks.length-1]].weight):"70"})()+'"><span class="unit">kg</span></div>'+
     '<div class="field-row"><span class="lab">Aktivität</span><select id="cAct" aria-label="Aktivität"><option value="1.2">kaum Bewegung</option><option value="1.375" selected>leicht aktiv</option><option value="1.55">aktiv</option><option value="1.725">sehr aktiv</option></select></div>'+
     '<div class="field-row"><span class="lab">Ziel</span><select id="cGoal" aria-label="Ziel"><option value="-500">abnehmen</option><option value="0" selected>halten</option><option value="300">zunehmen</option></select></div>'+
     '<div class="calc-res" style="border-top:1px solid var(--hair)"><div><div class="h-figure num" id="cRes">–</div><div class="h-note num" id="cWat"></div></div><button class="text-btn" id="cApply">Übernehmen</button></div>'+
@@ -1356,6 +1427,13 @@ function renderMe(){
   '<section class="p-sec look-dep"'+(showLook?'':' hidden')+'><span class="eyebrow">Schrift</span><div class="group">'+Object.keys(KB.FONTS).map(k=>{const f=KB.FONTS[k];
     return '<button class="fontopt" data-lk="font" data-val="'+k+'" aria-pressed="'+(L.font===k)+'"><span><span class="fn1 num" style="font-family:'+esc(f.d)+'">1.840 kcal</span><span class="fn2" style="font-family:'+esc(f.b)+'">'+esc(f.name)+'</span></span><span class="chk">'+svgI("check")+'</span></button>'}).join("")+'</div></section>'+
 
+  (window.claude&&window.claude.use?'':'<section class="p-sec"><span class="eyebrow">App-Symbol</span><div class="group"><div class="iconopts" role="group" aria-label="App-Symbol">'+
+    [["hell","Hell","/icons/icon-192.png?v=2"],["dunkel","Dunkel","/icons/icon-192-dark.png?v=2"]].map(o=>'<button class="iconopt" data-appicon="'+o[0]+'" aria-pressed="'+(appIcon()===o[0])+'"><img src="'+o[2]+'" alt="" width="60" height="60">'+o[1]+'</button>').join("")+
+    '</div></div>'+(standalone()?
+      '<div class="group" style="margin-top:12px"><button class="text-btn wide" data-backup-out>1. Sicherung erstellen</button><a class="text-btn wide" style="border-top:1px solid var(--hair)" id="iconSafari" href="/?icon='+appIcon()+'" target="_blank" rel="noopener">2. In Safari öffnen</a></div>'+
+      '<p class="p-note">Das iPhone übernimmt ein neues Symbol nur beim Hinzufügen, und eine neu hinzugefügte Web-App startet ohne Einträge. Darum: Sicherung erstellen, Macrolight in Safari öffnen (das gewählte Symbol ist dort schon eingestellt), das alte Symbol vom Home-Bildschirm löschen und in Safari über Teilen → Zum Home-Bildschirm neu hinzufügen. In der neuen App dann unter Daten die Sicherung einspielen.</p>':
+      '<p class="p-note">Wähle das Symbol und füge Macrolight dann über Teilen → Zum Home-Bildschirm hinzu. Ersetzt du ein vorhandenes Symbol: vorher in der App unter Daten eine Sicherung erstellen, denn die neu hinzugefügte App startet ohne Einträge.</p>')+'</section>')+
+
   '<section class="p-sec"><span class="eyebrow">Heute</span><div class="group">'+
     '<div class="field-row"><span class="lab">Makros zeigen</span><button class="switch" role="switch" data-show="macros" aria-checked="'+S.show.macros+'" aria-label="Makros zeigen"></button></div>'+
     '<div class="field-row"><span class="lab">Trinken zeigen</span><button class="switch" role="switch" data-show="water" aria-checked="'+S.show.water+'" aria-label="Trinken zeigen"></button></div>'+
@@ -1364,13 +1442,19 @@ function renderMe(){
 
   (sample&&sample.remote?'<section class="p-sec"><span class="eyebrow">KI-Scanner</span><div class="group"><div class="field-row"><label for="aiCode">Zugangscode</label><input id="aiCode" type="password" autocomplete="off" style="width:150px" placeholder="'+(getCode()?"gespeichert":"eingeben")+'"></div></div>'+
     '<p class="p-note">Fotos und Beschreibungen schätzt Macrolight über deinen eigenen API-Schlüssel, ein Scan kostet etwa 0,05 Cent. Der Code bleibt auf diesem Gerät.</p></section>':'')+
-  '<section class="p-sec"><span class="eyebrow">Daten</span>'+(downloads?'<div class="group"><button class="text-btn wide" id="exportCsv">Als CSV exportieren</button></div>':'')+
+  '<section class="p-sec"><span class="eyebrow">Daten</span><div class="group">'+
+    '<button class="text-btn wide" id="backupOut">Sicherung erstellen</button>'+
+    '<button class="text-btn wide" id="backupIn" style="border-top:1px solid var(--hair)">Sicherung einspielen</button>'+
+    (downloads?'<button class="text-btn wide" id="exportCsv" style="border-top:1px solid var(--hair)">Als CSV exportieren</button>':'')+'</div>'+
+    '<p class="p-note">'+(lastBackup()?"Letzte Sicherung: "+lastBackup()+". ":"")+'Die Sicherung ist eine Datei mit allen Tagen, Gerichten, Favoriten und Einstellungen. Leg sie zum Beispiel in iCloud Drive ab.</p>'+
   '<p class="p-note">'+(state.mode==="db"?"Deine Einträge sind privat in deinem Konto gespeichert und auf allen deinen Geräten verfügbar.":"Deine Einträge liegen nur auf diesem Gerät.")+' '+(n=>n===1?"1 Tag":n+" Tage")(Object.keys(state.days).filter(d=>day(d).entries.length||day(d).water.length).length)+' erfasst.</p></section>'+
   '<div class="brand-foot">'+LOGO_SVG+'<span>Macrolight</span></div>';
   let rec=null;
   const calc=()=>{const s=$("cSex").value,a=num($("cAge").value),hh=num($("cH").value),w=num($("cW").value);
+    if(!(a>=15&&a<=100&&hh>=100&&hh<=250&&w>=30&&w<=300)){rec=null;$("cRes").innerHTML="–";$("cWat").textContent="Alter 15–100, Größe 100–250 cm, Gewicht 30–300 kg";$("cApply").disabled=true;return}
+    $("cApply").disabled=false;
     const bmr=10*w+6.25*hh-5*a+(s==="m"?5:-161),kcal=Math.max(1200,Math.round((bmr*num($("cAct").value)+num($("cGoal").value))/10)*10);
-    const p=Math.round(w*2),f=Math.round(kcal*0.3/9),c=Math.max(0,Math.round((kcal-p*4-f*9)/4)),water=Math.round(w*35/50)*50;rec={goal:kcal,p,c,f,water};
+    const f=Math.round(kcal*0.3/9),p=Math.min(Math.round(w*2),Math.max(0,Math.floor((kcal-f*9)/4))),c=Math.max(0,Math.round((kcal-p*4-f*9)/4)),water=Math.round(w*35/50)*50;rec={goal:kcal,p,c,f,water};
     $("cRes").innerHTML=nf.format(kcal)+'<span class="unit">kcal</span>';$("cWat").textContent="E "+p+" g · K "+c+" g · F "+f+" g · "+nf1.format(water/1000)+" l"};
   ["cSex","cAge","cH","cW","cAct","cGoal"].forEach(id=>$(id).addEventListener("input",calc));calc();
   $("cApply").onclick=()=>{if(!rec)return;Object.assign(state.settings,rec);saveSettings();renderToday();renderMe();toast("Ziele übernommen")};
@@ -1422,16 +1506,14 @@ function renderCreatine(d,o){
   card.classList.toggle("done",done);card.classList.toggle("due",due);
 }
 function toggleCreatine(){
-  const d=state.date;if(d>today())return;const o=day(d,true);
+  syncToday();const d=state.date;if(d>today())return;const o=day(d,true);
   o.creatine=o.creatine?null:Date.now();saveDay(d);renderToday();haptic(o.creatine?"ok":"tick");
 }
 // a calendar entry with an alarm reminds you even when the app is closed (web apps cannot schedule notifications on the iPhone)
-function creatineCalendar(){
-  const c=state.settings.creatine,dt=today().replace(/-/g,"");
-  const q="/api/reminder.ics?t="+encodeURIComponent(c.time)+"&g="+encodeURIComponent(c.dose)+"&d="+dt;
-  // the website serves the calendar file; inside Claude (no own server, .ics cannot be saved there) the same address on the website is opened
-  const u=(/^https?:$/.test(location.protocol)&&state.mode!=="db"?"":"https://macrolight.fabianslops.workers.dev")+q;
-  if(!window.open(u,"_blank"))location.href=u;
+// the website serves the calendar file; inside Claude the same address on the website is used
+function calendarUrl(){
+  const c=state.settings.creatine;
+  return (/^https?:$/.test(location.protocol)&&state.mode!=="db"?"":"https://macrolight.fabianslops.workers.dev")+"/api/reminder.ics?t="+encodeURIComponent(c.time)+"&g="+encodeURIComponent(c.dose)+"&d="+today().replace(/-/g,"");
 }
 // once a day, when the app is opened after the reminder time and nothing is checked yet
 const CR_TOAST="macrolight-cr-toast";let crWasDue=null;
@@ -1440,18 +1522,18 @@ function creatineReminder(){
   if(!due||document.visibilityState!=="visible")return;
   let last="";try{last=localStorage.getItem(CR_TOAST)||""}catch(e){}
   if(last===today())return;try{localStorage.setItem(CR_TOAST,today())}catch(e){}
-  toast("Zeit für dein Kreatin ("+nf1.format(state.settings.creatine.dose)+" g)");
+  toast("Zeit für dein Kreatin ("+nf1.format(state.settings.creatine.dose)+" g)",null,{low:true});
 }
 
 // ---------- entries ----------
-function addEntry(e){const d=state.date,id=uid();day(d,true).entries.push({id,t:Date.now(),...e});state.flash=id;saveDay(d);renderToday();haptic("ok")}
-function updateEntry(id,patch){const l=day(state.date).entries,i=l.findIndex(e=>e.id===id);if(i<0)return;l[i]={...l[i],...patch};state.flash=id;saveDay(state.date);renderToday()}
+function addEntry(e){syncToday();const d=state.date,id=uid();day(d,true).entries.push({id,t:Date.now(),...e});state.flash=id;saveDay(d);renderToday();haptic("ok")}
+function updateEntry(id,patch,d){d=d||state.date;const l=day(d).entries,i=l.findIndex(e=>e.id===id);if(i<0){toast("Eintrag nicht gefunden, nichts geändert");return}l[i]={...l[i],...patch};state.flash=id;saveDay(d);renderToday()}
 function deleteEntry(id){
   const d=state.date,l=day(d).entries,i=l.findIndex(e=>e.id===id);if(i<0)return;
   const [gone]=l.splice(i,1);saveDay(d);renderToday();haptic("warn");
-  toast(gone.name+" entfernt",()=>{day(d,true).entries.splice(i,0,gone);state.flash=gone.id;saveDay(d);renderToday()});
+  toast(gone.name+" entfernt",()=>{const l2=day(d,true).entries;if(l2.some(x=>x.id===gone.id))return;l2.splice(Math.min(i,l2.length),0,gone);state.flash=gone.id;saveDay(d);renderToday()});
 }
-function addWater(ml){ml=Math.round(ml);if(!(ml>0))return;const d=state.date;day(d,true).water.push({id:uid(),ml,t:Date.now()});saveDay(d);renderToday()}
+function addWater(ml){syncToday();ml=Math.round(ml);if(!(ml>0))return;const d=state.date;day(d,true).water.push({id:uid(),ml,t:Date.now()});saveDay(d);renderToday()}
 function removeWater(id){const d=state.date,o=day(d),i=id?o.water.findIndex(w=>w.id===id):o.water.length-1;if(i<0)return;const [g]=o.water.splice(i,1);saveDay(d);renderToday();haptic("warn");
   toast(g.ml+" ml entfernt",()=>{day(d,true).water.splice(i,0,g);saveDay(d);renderToday();if(!$("overlay").hidden&&sheet.view==="water")drawSheet()})}
 function copyMeal(m){const d=state.date,src=day(addDays(d,-1)).entries.filter(e=>e.meal===m);if(!src.length)return;
@@ -1497,19 +1579,19 @@ async function fetchProduct(ean){
   return f;
 }
 function offFood(pr,ean){
-  const n=pr.nutriments||{},kcal=num(n["energy-kcal_100g"])||num(n["energy_100g"])/4.184;
+  const n=pr.nutriments||{},kcal=numData(n["energy-kcal_100g"])||numData(n["energy_100g"])/4.184;
   if(!(kcal>0))return null;
   let name=String(pr.product_name_de||pr.product_name||"").trim();const brand=String(pr.brands||"").split(",")[0].trim();
   if(!name)name=brand||"Produkt "+ean;else if(brand&&!name.toLowerCase().includes(brand.toLowerCase()))name+=" ("+brand+")";
-  const sq=num(pr.serving_quantity),hasSq=sq>0&&sq<2000;
-  return{name:name.slice(0,60),k:Math.round(kcal),p:+num(n.proteins_100g).toFixed(1),c:+num(n.carbohydrates_100g).toFixed(1),f:+num(n.fat_100g).toFixed(1),pg:hasSq?Math.round(sq):100,pl:hasSq?"Portion":"Portion",ean};
+  const sq=numData(pr.serving_quantity),hasSq=sq>0&&sq<2000;
+  return{name:name.slice(0,60),k:Math.round(kcal),p:+numData(n.proteins_100g).toFixed(1),c:+numData(n.carbohydrates_100g).toFixed(1),f:+numData(n.fat_100g).toFixed(1),pg:hasSq?Math.round(sq):100,pl:hasSq?"Portion":"Portion",ean};
 }
 async function lookupEan(raw){
   const ean=String(raw||"").replace(/\D/g,"");
   if(ean.length<8){toast("Bitte die ganze Nummer unter dem Strichcode eingeben");return}
-  stopScan();scanLast={ean,t:Date.now()};sheet.scan={status:"busy",ean};drawSheet();
+  stopScan();scanLast={ean,t:Date.now()};sheet.scan={status:"busy",ean};drawSheet();const mine=sheetSession;
   let f=null,err=false;try{f=await fetchProduct(ean)}catch(e){err=true}
-  if(sheet.view!=="scan"||$("overlay").hidden)return;
+  if(mine!==sheetSession||sheet.view!=="scan"||$("overlay").hidden)return;
   if(f){sheet.scan={status:"scan"};go("amount",{food:f,grams:f.pg});scanLast.t=Date.now();return}
   sheet.scan={status:err?"error":"none",ean};drawSheet();
 }
@@ -1526,7 +1608,7 @@ function toggleFav(it){
 }
 const favItem=f=>f.per?fromFood({name:f.name,...f.per},f.g):{name:f.name,kcal:f.kcal,p:f.p,c:f.c,f:f.f};
 const asItem=e=>{const o={name:e.name,kcal:Math.round(e.kcal)||0,p:+(+e.p||0).toFixed(1),c:+(+e.c||0).toFixed(1),f:+(+e.f||0).toFixed(1)};if(e.per&&e.g){o.g=e.g;o.per={...e.per}}return o};
-const scaleItem=(x,r)=>({name:x.name,kcal:Math.round(x.kcal*r),p:+(x.p*r).toFixed(1),c:+(x.c*r).toFixed(1),f:+(x.f*r).toFixed(1),...(x.g?{g:Math.round(x.g*r)}:{})});
+const scaleItem=(x,r)=>({name:x.name,kcal:Math.round(x.kcal*r),p:+((+x.p||0)*r).toFixed(1),c:+((+x.c||0)*r).toFixed(1),f:+((+x.f||0)*r).toFixed(1),...(x.g?{g:Math.round(x.g*r)}:{}),...(x.per?{per:{...x.per}}:{})});
 const isSingle=d=>d.items.length===1&&d.items[0].name===d.name&&!d.items[0].g;
 const dishSub=d=>isSingle(d)?"direkt eingegeben":(n=>n===1?"1 Zutat":n+" Zutaten")(d.items.length);
 const PORTIONS=[["0.5","½"],["1","1 Portion"],["1.5","1½"],["2","2"]];
@@ -1542,9 +1624,48 @@ function recents(){
   Object.keys(state.days).sort().reverse().forEach(d=>state.days[d].entries.slice().reverse().forEach(e=>{if(!seen.has(e.name))seen.set(e.name,e)}));
   return [...seen.values()].slice(0,8);
 }
+const ICON_KEY="macrolight-icon";
+function standalone(){try{return navigator.standalone===true||matchMedia("(display-mode: standalone)").matches}catch(e){return false}}
+function appIcon(){try{return localStorage.getItem(ICON_KEY)==="dunkel"?"dunkel":"hell"}catch(e){return"hell"}}
+function setAppIcon(v){
+  try{localStorage.setItem(ICON_KEY,v)}catch(e){}
+  const d=v==="dunkel"?"-dark":"",q=sel=>document.querySelector(sel);
+  const a=q('link[rel="apple-touch-icon"]'),m=q('link[rel="manifest"]'),i=q('link[rel="icon"][type="image/png"]');
+  if(a)a.href="/icons/apple-touch-icon"+d+".png?v=2";if(m)m.href="/manifest"+d+".webmanifest";if(i)i.href="/icons/icon-192"+d+".png?v=2";
+}
+const BACKUP_KEY="macrolight-backup";
+function lastBackup(){try{const d=localStorage.getItem(BACKUP_KEY);return d?parseIso(d).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"}):""}catch(e){return""}}
+async function backupOut(){
+  const name="macrolight-sicherung-"+today()+".json",data=JSON.stringify({app:"macrolight",v:2,saved:new Date().toISOString(),days:state.days,settings:state.settings},null,1);
+  const done=()=>{try{localStorage.setItem(BACKUP_KEY,today())}catch(e){}if(state.view==="me")renderMe()};
+  try{
+    if(downloads){const r=await downloads.save({filename:name,data});if(r&&r.status==="saved"){done();toast("Sicherung gespeichert")}return}
+    const file=new File([data],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Macrolight-Sicherung"});done();return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);done();toast("Sicherung heruntergeladen");
+  }catch(e){if(e&&e.name==="AbortError")return;toast("Sicherung nicht erstellt")}
+}
+function backupIn(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let o=null;try{o=JSON.parse(rd.result)}catch(e){toast("Diese Datei ist keine Macrolight-Sicherung");return}
+    if(!o||typeof o!=="object"||!o.days||typeof o.days!=="object"){toast("Diese Datei ist keine Macrolight-Sicherung");return}
+    const keys=Object.keys(o.days).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k));
+    if(!confirm("Sicherung mit "+keys.length+" Tagen einspielen? Deine jetzigen Einträge werden dabei ersetzt."))return;
+    const days={};keys.forEach(k=>days[k]=normDay(o.days[k]));
+    state.days=days;state.settings=mergeSettings({...o.settings,look:state.settings.look});
+    cacheWrite();
+    if(state.mode==="db"){keys.forEach(k=>saveDay(k));saveSettings()}
+    renderAll();if(state.view==="me")renderMe();toast("Sicherung eingespielt: "+keys.length+" Tage");
+  };
+  rd.onerror=()=>toast("Datei konnte nicht gelesen werden");
+  rd.readAsText(file);
+}
+
 function exportCsv(){
   if(!downloads)return;
-  const q=v=>{v=String(v==null?"":v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},dn=v=>v==null||v===""?"":String(v).replace(".",",");
+  // a cell starting with = + - @ would run as a formula in a spreadsheet
+  const q=v=>{v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},dn=v=>v==null||v===""?"":String(v).replace(".",",");
   const rows=[["Datum","Typ","Mahlzeit","Bezeichnung","Menge","kcal","Eiweiß g","KH g","Fett g"]];
   Object.keys(state.days).sort().forEach(d=>{const o=day(d);
     o.entries.forEach(e=>rows.push([d,"Essen",(MEALS.find(m=>m.id===e.meal)||{label:""}).label,e.name,e.g?e.g+" g":"",e.kcal,dn(e.p),dn(e.c),dn(e.f)]));
@@ -1561,14 +1682,15 @@ function setPhoto(file){
   if(sheet.photoUrl){try{URL.revokeObjectURL(sheet.photoUrl)}catch(e){}}
   sheet.photo=file;sheet.photoUrl=file?URL.createObjectURL(file):"";sheet.est=null;sheet.hint="";sheet.estErr="";
 }
-function openSheet(view,opts){clearTimeout(closeTimer);$("overlay").classList.remove("closing");sheet={...sheet,stack:[],picking:false,ditem:null,ownBook:false,...opts,view};const was=$("overlay").hidden;$("overlay").hidden=false;drawSheet();if(was&&view==="add"&&sheet.tab==="food"&&matchMedia("(pointer:fine)").matches){const q=$("q");if(q)q.focus()}}
+let sheetSession=0;
+function openSheet(view,opts){clearTimeout(closeTimer);$("overlay").classList.remove("closing");sheetSession++;sheet={...sheet,stack:[],picking:false,ditem:null,ownBook:false,editId:null,date:state.date,...opts,view};const was=$("overlay").hidden;$("overlay").hidden=false;drawSheet();if(was&&view==="add"&&sheet.tab==="food"&&matchMedia("(pointer:fine)").matches){const q=$("q");if(q)q.focus()}}
 // moving inside the sheet keeps a back stack, so the back arrow always returns to where you came from
-function go(view,opts){sheet.stack.push({view:sheet.view,tab:sheet.tab,picking:sheet.picking});Object.assign(sheet,opts||{});sheet.view=view;drawSheet()}
+function go(view,opts){sheetSession++;sheet.stack.push({view:sheet.view,tab:sheet.tab,picking:sheet.picking});Object.assign(sheet,opts||{});sheet.view=view;drawSheet()}
 function back(){const st=sheet.stack.pop();if(st)Object.assign(sheet,st);else sheet.view="add";sheet.ditem=null;drawSheet()}
 function backTo(v){while(sheet.stack.length&&sheet.view!==v)Object.assign(sheet,sheet.stack.pop());sheet.ditem=null;drawSheet()}
 let closeTimer=0;
 function closeSheet(instant){
-  stopScan();sheet.picking=false;const ov=$("overlay"),sh=document.querySelector(".sheet");
+  sheetSession++;stopScan();sheet.picking=false;const ov=$("overlay"),sh=document.querySelector(".sheet");
   const done=()=>{clearTimeout(closeTimer);ov.hidden=true;ov.classList.remove("closing");sh.style.transform="";sh.style.transition=""};
   if(instant===true||ov.hidden||matchMedia("(prefers-reduced-motion:reduce)").matches)return done();
   ov.classList.add("closing");clearTimeout(closeTimer);closeTimer=setTimeout(done,230);
@@ -1639,18 +1761,18 @@ function drawSheet(){
       '<button class="primary" id="amSave">'+(pk?(sheet.ditem!=null?"Übernehmen":"Zur Zutatenliste"):sheet.editId?"Sichern":"Eintragen")+'</button>';
     const upd=()=>{const g=num($("amG").value);sheet.grams=g;const e=fromFood(f,g);tween($("amK"),e.kcal,v=>nf.format(v));
       $("amM").innerHTML=macroLine(e);
-      $("amSave").disabled=!(g>0)};
+      $("amSave").disabled=!(g>0&&g<=100000)};
     $("amG").addEventListener("input",upd);
-    $("amMinus").onclick=()=>{$("amG").value=Math.max(0,num($("amG").value)-10);upd()};
-    $("amPlus").onclick=()=>{$("amG").value=num($("amG").value)+10;upd()};
+    $("amMinus").onclick=()=>{$("amG").value=deNum(Math.max(0,num($("amG").value)-10));upd()};
+    $("amPlus").onclick=()=>{$("amG").value=deNum(num($("amG").value)+10);upd()};
     b.querySelectorAll("[data-g]").forEach(c=>c.onclick=()=>{$("amG").value=c.dataset.g;upd()});
-    $("amSave").onclick=()=>{const e=fromFood(f,sheet.grams);
+    $("amSave").onclick=()=>{if(sheet.grams>5000&&!confirm("Wirklich "+nf.format(sheet.grams)+" g?"))return;const e=fromFood(f,sheet.grams);
       if(pk){const it=asItem(e);if(sheet.ditem!=null)sheet.dish.items[sheet.ditem]=it;else sheet.dish.items.push(it);backTo("dish");return}
-      if(sheet.editId)updateEntry(sheet.editId,e);else{addEntry({...e,meal:sheet.meal});if(sheet.photo){setPhoto(null);sheet.estText=""}}
+      if(sheet.editId)updateEntry(sheet.editId,e,sheet.date);else{addEntry({...e,meal:sheet.meal});if(sheet.photo){setPhoto(null);sheet.estText=""}}
       closeSheet()};
     upd();
   }else if(sheet.view==="editFixed"){
-    const e=day(state.date).entries.find(x=>x.id===sheet.editId);if(!e){closeSheet();return}
+    const e=day(sheet.date||state.date).entries.find(x=>x.id===sheet.editId);if(!e){closeSheet();return}
     $("sheetTitle").textContent="Eintrag bearbeiten";
     b.innerHTML=segHTML(MEALS.map(m=>[m.id,m.short]),e.meal,"data-emeal")+'<div class="inputs">'+
       '<div class="inp"><label for="oName">Name</label><input id="oName" value="'+esc(e.name)+'"></div>'+
@@ -1662,7 +1784,13 @@ function drawSheet(){
       '<button class="primary" id="eSave">Sichern</button>';
     let meal=e.meal;
     b.querySelectorAll("[data-emeal]").forEach(c=>c.onclick=()=>{meal=c.dataset.emeal;pressSeg(c)});
-    $("eSave").onclick=()=>{updateEntry(e.id,{name:$("oName").value.trim()||e.name,kcal:Math.round(num($("oK").value)),p:num($("oP").value),c:num($("oC").value),f:num($("oF").value),meal});closeSheet()};
+    $("eSave").onclick=()=>{const k=Math.round(num($("oK").value));
+      if(!(k>0)){toast("Bitte Kalorien über 0 angeben");return}
+      if(k>10000&&!confirm("Wirklich "+nf.format(k)+" kcal für einen Eintrag?"))return;
+      const patch={name:$("oName").value.trim()||e.name,kcal:k,p:nonNeg($("oP").value),c:nonNeg($("oC").value),f:nonNeg($("oF").value),meal};
+      // a dish's ingredients follow a changed total, so "Ins Kochbuch" builds the right dish later
+      if(e.items&&e.items.length&&e.kcal>0&&k!==e.kcal)patch.items=e.items.map(x=>scaleItem(x,k/e.kcal));
+      updateEntry(e.id,patch,sheet.date);closeSheet()};
   }else if(sheet.view==="scan"){
     const sc=sheet.scan||{status:"scan"};$("sheetTitle").textContent="Strichcode scannen";
     if(sc.status==="scan")b.innerHTML='<div class="scan-box"><video id="scanVideo" playsinline muted autoplay></video><div class="scan-frame"><i></i></div></div>'+
@@ -1697,6 +1825,12 @@ function drawSheet(){
         '<button class="add-row" id="dishAddItem">'+svgI("plus")+'<span>Zutat hinzufügen</span></button></div></div>'+
       '<button class="primary" id="dishSave">Gericht sichern</button>'+(d.id?'<button class="text-btn danger" id="dishDelete">Gericht löschen</button>':'');
     $("dName").addEventListener("input",ev=>{sheet.dish.name=ev.target.value});
+  }else if(sheet.view==="weight"){
+    const d=sheet.wday,o=day(d);$("sheetTitle").textContent="Gewicht vom "+parseIso(d).toLocaleDateString("de-DE",{day:"numeric",month:"long"});
+    b.innerHTML='<div class="inputs"><div class="inp"><label for="wEd">Gewicht</label><input id="wEd" class="r num" inputmode="decimal" value="'+(o.weight!=null?deNum(o.weight):"")+'"><span class="unit">kg</span></div></div>'+
+      '<button class="primary" id="wEdSave">Sichern</button><button class="text-btn danger" id="wEdDel">Eintrag löschen</button>';
+    $("wEdSave").onclick=()=>{const v=num($("wEd").value);if(!(v>20&&v<400)){toast("Bitte ein Gewicht in kg eingeben");return}day(d,true).weight=Math.round(v*10)/10;saveDay(d);closeSheet();renderWeight()};
+    $("wEdDel").onclick=()=>{const old=day(d).weight;day(d,true).weight=null;saveDay(d);closeSheet();renderWeight();toast("Gewicht entfernt",()=>{day(d,true).weight=old;saveDay(d);renderWeight()})};
   }else if(sheet.view==="creatine"){
     const c=state.settings.creatine;$("sheetTitle").textContent="Kreatin";
     b.innerHTML='<div class="group">'+
@@ -1705,7 +1839,7 @@ function drawSheet(){
         '<div class="field-row"'+(c.remind?'':' hidden')+' id="crTimeRow"><label for="crTime">Uhrzeit</label><input id="crTime" type="time" class="num" value="'+esc(c.time)+'"></div>'+
       '</div>'+
       '<p class="note">Nach der Uhrzeit färbt sich die Kreatin-Karte, bis du abhakst, und beim Öffnen der App kommt einmal am Tag ein kurzer Hinweis.</p>'+
-      '<button class="secondary" id="crCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Im Kalender eintragen</button>'+
+      '<a class="secondary cal-link" id="crCal" href="'+esc(calendarUrl())+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Im Kalender eintragen</a>'+
       '<p class="note">Für eine Mitteilung auf dem Handy, auch wenn Macrolight geschlossen ist: Das legt einen täglichen Termin mit Alarm um '+esc(c.time)+' Uhr in deinem Kalender an. Web-Apps dürfen auf dem iPhone selbst keine geplanten Mitteilungen senden.</p>'+
       '<p class="note">Die Karte blendest du unter Profil → Heute aus.</p>';
   }else if(sheet.view==="water"){
@@ -1720,7 +1854,7 @@ function drawSheet(){
     const ml=$("mlIn");ml.addEventListener("input",()=>{sheet.ml=num(ml.value)});
     $("mlMinus").onclick=()=>{ml.value=Math.max(0,num(ml.value)-50);sheet.ml=num(ml.value)};
     $("mlPlus").onclick=()=>{ml.value=num(ml.value)+50;sheet.ml=num(ml.value)};
-    $("mlAdd").onclick=()=>{if(num(ml.value)>0){addWater(num(ml.value));drawSheet()}};
+    $("mlAdd").onclick=()=>{const v=num(ml.value);if(!(v>=10)){toast("Bitte die Menge in ml angeben, mindestens 10 ml");return}if(v>3000&&!confirm("Wirklich "+nf.format(v)+" ml auf einmal?"))return;addWater(v);drawSheet()};
   }
 }
 function drawFoods(){
@@ -1747,16 +1881,19 @@ async function runEstimate(){
   const text=sheet.estText.trim(),photo=imageCaps?sheet.photo:null;
   if(!sample||(!text&&!photo))return;
   sheet.estBusy=true;sheet.estErr="";sheet.est=null;sheet.hint="";drawSheet();
+  const mine=sheetSession,still=()=>mine===sheetSession&&!$("overlay").hidden&&sheet.view==="add"&&sheet.tab==="ai"&&!sheet.picking;
   try{
     if(photo&&sheet.scanMode==="etikett"){
       const r=sample.remote?await sample.estimate("label",text,photo):await sample.json(LABEL_PROMPT+(text?"\n\nHinweis vom Nutzer: "+text:""),{images:[photo]});
-      if(!r||r.lesbar===false||!(num(r.kcal_100)>0)){sheet.estErr="Die Werte waren nicht lesbar. Fotografiere die Tabelle gerade, scharf und ohne Spiegelung.";return}
-      const pg=Math.round(num(r.portion_g))||100;
-      sheet.food={name:String(r.name||"Gescanntes Produkt").slice(0,60),k:Math.round(num(r.kcal_100)),p:+num(r.protein_100).toFixed(1),c:+num(r.kohlenhydrate_100).toFixed(1),f:+num(r.fett_100).toFixed(1),pg,pl:String(r.portion_name||"Portion").slice(0,20)};
-      sheet.grams=pg;sheet.view="amount";drawSheet();return;
+      if(!still())return;
+      if(!r||r.lesbar===false||!(numData(r.kcal_100)>0)){sheet.estErr="Die Werte waren nicht lesbar. Fotografiere die Tabelle gerade, scharf und ohne Spiegelung.";return}
+      const pg=Math.round(numData(r.portion_g))||100;
+      sheet.food={name:String(r.name||"Gescanntes Produkt").slice(0,60),k:Math.round(numData(r.kcal_100)),p:+numData(r.protein_100).toFixed(1),c:+numData(r.kohlenhydrate_100).toFixed(1),f:+numData(r.fett_100).toFixed(1),pg,pl:String(r.portion_name||"Portion").slice(0,20)};
+      sheet.estBusy=false;go("amount",{food:sheet.food,grams:pg,editId:null});return;
     }
     const opts=photo?{images:[photo]}:{modelTier:"quick"};
     const res=sample.remote?await sample.estimate(photo?"photo":"text",text,photo):await sample.json(photo?PHOTO_PROMPT+(text?"\n\nZusatzinfo vom Nutzer: "+text:""):TEXT_PROMPT+text,opts);
+    if(!still())return;
     if(photo&&res&&res.essen===false){sheet.estErr="Auf dem Foto ist kein Essen zu erkennen. Versuch es mit einem anderen Bild.";return}
     const items=(res&&Array.isArray(res.items)?res.items:[]).map(toItem).filter(x=>x.kcal>0);
     sheet.est=items;sheet.hint=res&&typeof res.hinweis==="string"?res.hinweis.slice(0,200):"";
@@ -1769,7 +1906,7 @@ async function runEstimate(){
       c==="bad_key"?"Der API-Schlüssel auf dem Server wird nicht akzeptiert.":"Schätzung fehlgeschlagen. Versuch es erneut.";
     if(c==="not_granted")sample=null;
     if(c==="images_unavailable"){imageCaps=null;applyImageCaps()}
-  }finally{sheet.estBusy=false;if(!$("overlay").hidden&&sheet.view==="add"){drawSheet();
+  }finally{sheet.estBusy=false;if(still()){drawSheet();
     const box=$("estBox")||$("estErr");if(box)requestAnimationFrame(()=>box.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}))}}
 }
 function onPicked(input){
@@ -1784,10 +1921,11 @@ function onPicked(input){
 $("prevDay").onclick=()=>{state.date=addDays(state.date,-1);renderToday()};
 $("nextDay").onclick=()=>{if(state.date<today()){state.date=addDays(state.date,1);renderToday()}};
 $("dateTitle").onclick=()=>{state.date=today();renderToday()};
-$("fab").onclick=()=>openSheet("add",{meal:defaultMeal(),editId:null,q:"",tab:"food"});
+function freshEstimate(){sheet.estText="";sheet.est=null;sheet.hint="";sheet.estErr="";sheet.scanMode="teller";if(sheet.photo)setPhoto(null)}
+$("fab").onclick=()=>{freshEstimate();openSheet("add",{meal:defaultMeal(),editId:null,q:"",tab:"food"})};
 $("fabScan").onclick=()=>{openSheet("add",{meal:defaultMeal(),editId:null,q:"",tab:"food"});go("scan",{scan:{status:"scan"}})};
 // only the camera opens; the sheet follows once a photo was taken (onPicked), so cancelling leaves you on the start page
-$("fabCam").onclick=()=>{Object.assign(sheet,{meal:defaultMeal(),editId:null,scanMode:"teller",picking:false});$("camIn").click()};
+$("fabCam").onclick=()=>{freshEstimate();Object.assign(sheet,{meal:defaultMeal(),editId:null,scanMode:"teller",picking:false});$("camIn").click()};
 $("camIn").addEventListener("change",()=>onPicked($("camIn")));
 $("galIn").addEventListener("change",()=>onPicked($("galIn")));
 $("sheetClose").onclick=closeSheet;
@@ -1865,11 +2003,12 @@ $("waterCard").addEventListener("click",e=>{
 });
 $("meals").addEventListener("click",e=>{
   const a=e.target.closest("[data-add]"),dl=e.target.closest("[data-del]"),ed=e.target.closest("[data-edit]"),cp=e.target.closest("[data-copy]");
-  if(a)openSheet("add",{meal:a.dataset.add,editId:null,q:"",tab:"food"});
+  if(a){freshEstimate();openSheet("add",{meal:a.dataset.add,editId:null,q:"",tab:"food"})}
   else if(dl)deleteEntry(dl.dataset.del);
   else if(cp)copyMeal(cp.dataset.copy);
   else if(e.target.closest("[data-mkdish]")){const mid=e.target.closest("[data-mkdish]").dataset.mkdish,es=day(state.date).entries.filter(x=>x.meal===mid).sort((a,b)=>(a.t||0)-(b.t||0));
-    const items=[];es.forEach(x=>{if(x.items)x.items.forEach(y=>items.push(asItem(y)));else items.push(asItem(x))});
+    const items=[];es.forEach(x=>{(x.items||[x]).forEach(y=>{const it=asItem(y),same=items.find(z=>z.name===it.name&&!!z.per===!!it.per&&(!z.per||z.per.k===it.per.k));
+      if(same){["kcal","p","c","f"].forEach(k=>same[k]=+((+same[k]||0)+(+it[k]||0)).toFixed(k==="kcal"?0:1));if(same.g&&it.g)same.g+=it.g}else items.push(it)})});
     openSheet("dish",{dish:{id:null,name:"",items}});setTimeout(()=>{const n=$("dName");if(n&&matchMedia("(pointer:fine)").matches)n.focus()},50)}
   else if(ed){const en=day(state.date).entries.find(x=>x.id===ed.dataset.edit);if(!en)return;
     if(en.per)openSheet("amount",{food:{name:en.name,...en.per},grams:en.g,editId:en.id});else openSheet("editFixed",{editId:en.id})}
@@ -1877,28 +2016,34 @@ $("meals").addEventListener("click",e=>{
 ["kcalChart","waterChart"].forEach(id=>$(id).addEventListener("click",e=>{const g=e.target.closest("[data-day]");if(!g)return;
   if(state.hSel===g.dataset.day){state.date=g.dataset.day;renderToday();showView("today",true)}else{state.hSel=g.dataset.day;renderHistory()}}));
 $("rangeSeg").addEventListener("click",e=>{const b=e.target.closest("[data-range]");if(b){pressSeg(b);state.range=+b.dataset.range;renderHistory()}});
-const saveWeight=()=>{const v=num($("wIn").value);if(!(v>20&&v<400)){toast("Bitte ein Gewicht in kg eingeben");return}
+const saveWeight=()=>{const raw=$("wIn").value.trim(),t=today(),o=day(t,true);
+  if(!raw){if(o.weight!=null){const old=o.weight;o.weight=null;saveDay(t);renderWeight();toast("Gewicht von heute entfernt",()=>{day(t,true).weight=old;saveDay(t);renderWeight()})}return}
+  const v=num(raw);if(!(v>20&&v<400)){toast("Bitte ein Gewicht in kg eingeben");return}
   day(today(),true).weight=Math.round(v*10)/10;saveDay(today());$("wIn").blur();renderWeight()};
 $("wSave").onclick=saveWeight;
+$("weightList").addEventListener("click",e=>{const li=e.target.closest("[data-wday]");if(li)openSheet("weight",{wday:li.dataset.wday})});
 $("wIn").addEventListener("keydown",e=>{if(e.key==="Enter")saveWeight()});
 $("meBody").addEventListener("click",e=>{
   const t=e.target;
   const lk=t.closest("[data-lk]");if(lk){if(lk.closest(".seg"))pressSeg(lk);setLook({[lk.dataset.lk]:lk.dataset.val});if(!lk.closest(".seg")||lk.dataset.lk==="style")renderMe();return}
   const lt=t.closest("[data-look-toggle]");if(lt){const k=lt.dataset.lookToggle;setLook({[k]:!state.settings.look[k]});lt.setAttribute("aria-checked",String(!!state.settings.look[k]));return}
   if(t.closest("#lookSwitch")){state.settings.show={...state.settings.show,look:state.settings.show&&state.settings.show.look===false};saveSettings();renderMe();return}
+  const ai=t.closest("[data-appicon]");if(ai){setAppIcon(ai.dataset.appicon);document.querySelectorAll("[data-appicon]").forEach(b=>b.setAttribute("aria-pressed",String(b===ai)));const sl=$("iconSafari");if(sl)sl.href="/?icon="+ai.dataset.appicon;haptic();toast((ai.dataset.appicon==="dunkel"?"Dunkles":"Helles")+" Symbol gewählt. Es gilt, sobald du Macrolight neu zum Home-Bildschirm hinzufügst.");return}
   const hs=t.closest("#hapSwitch");if(hs){state.settings.haptics=state.settings.haptics===false;hs.setAttribute("aria-checked",String(state.settings.haptics));saveSettings();haptic();return}
   const xs=t.closest("#xmasSwitch");if(xs){state.settings.xmas=xmasOn()?"off":"on";xs.setAttribute("aria-checked",String(xmasOn()));saveSettings();applyXmas();return}
   const sh=t.closest("[data-show]");if(sh){const k=sh.dataset.show;state.settings.show={...state.settings.show,[k]:!state.settings.show[k]};sh.setAttribute("aria-checked",String(state.settings.show[k]));saveSettings();renderToday();return}
   if(t.closest("#resetLook")){setLook({...KB.DEF_LOOK});renderMe();toast("Darstellung zurückgesetzt");return}
   if(t.closest("#exportCsv"))exportCsv();
+  if(t.closest("#backupOut,[data-backup-out]")){backupOut();return}
+  if(t.closest("#backupIn")){const i=document.createElement("input");i.type="file";i.accept="application/json,.json";i.onchange=()=>{if(i.files&&i.files[0])backupIn(i.files[0])};i.click();return}
 });
 $("meBody").addEventListener("input",e=>{if(e.target.id==="customColor")KB.applyLook({...state.settings.look,accent:e.target.value})});
 $("meBody").addEventListener("change",e=>{
   const t=e.target;
   if(t.id==="customColor"){setLook({accent:t.value});renderMe();return}
   if(t.id==="aiCode"){const v=t.value.trim();t.value="";if(!v)return;try{localStorage.setItem(CODE_KEY,v)}catch(e){}t.placeholder="gespeichert";toast("Zugangscode gespeichert");return}
-  if(t.dataset.goal){const k=t.dataset.goal,v=Math.round(num(t.value)),min=k==="goal"?800:k==="water"?250:0;
-    if(!(v>=min)){t.value=state.settings[k];toast(k==="goal"?"Bitte mindestens 800 kcal eingeben":k==="water"?"Bitte mindestens 250 ml eingeben":"Bitte eine Zahl eingeben");return}
+  if(t.dataset.goal){const k=t.dataset.goal,v=Math.round(num(t.value)),[min,max]=GOAL_LIMITS[k];
+    if(!(v>=min&&v<=max)||!/\d/.test(t.value)){t.value=state.settings[k];toast("Bitte einen Wert zwischen "+nf.format(min)+" und "+nf.format(max)+" eingeben");return}
     state.settings[k]=v;saveSettings();renderToday()}
 });
 $("sheetBody").addEventListener("click",e=>{
@@ -1950,28 +2095,30 @@ $("sheetBody").addEventListener("click",e=>{
   const ob=t.closest("#oBook");if(ob){sheet.ownBook=!sheet.ownBook;ob.setAttribute("aria-checked",String(sheet.ownBook));return}
   if(t.closest("#oAdd")){const n=$("oName").value.trim(),k=Math.round(num($("oK").value));
     if(!n||!(k>0)){toast("Bitte Name und Kalorien angeben");return}
-    const it={name:n,kcal:k,p:num($("oP").value),c:num($("oC").value),f:num($("oF").value)};
+    if(k>10000&&!confirm("Wirklich "+nf.format(k)+" kcal für einen Eintrag?"))return;
+    const it={name:n,kcal:k,p:nonNeg($("oP").value),c:nonNeg($("oC").value),f:nonNeg($("oF").value)};
     if(sheet.picking){sheet.dish.items.push(asItem(it));backTo("dish");return}
     addEntry({...it,meal:sheet.meal});
     if(sheet.ownBook){dishes().unshift({id:uid(),name:n,items:[asItem(it)]});saveSettings();toast(n+" ist im Kochbuch")}
     sheet.ownBook=false;closeSheet();return}
   if(t.closest("#crRemind")){const c=state.settings.creatine;c.remind=!c.remind;t.closest("#crRemind").setAttribute("aria-checked",String(c.remind));$("crTimeRow").hidden=!c.remind;saveSettings();crWasDue=null;renderToday();return}
-  if(t.closest("#crCal")){creatineCalendar();return}
   if(t.closest("#photoDel")){setPhoto(null);sheet.est=null;sheet.hint="";sheet.estErr="";drawSheet();return}
   if(t.closest("#aiGo")){runEstimate();return}
   if(t.closest("#aiAdd")){const sel=sheet.est.filter(x=>x.on);sel.forEach(x=>addEntry({name:x.name,kcal:x.kcal,p:x.p,c:x.c,f:x.f,meal:sheet.meal,...(x.per?{g:x.g,per:x.per}:{})}));
     sheet.est=null;sheet.estText="";setPhoto(null);closeSheet();return}
 });
 $("sheetBody").addEventListener("change",e=>{
-  if(e.target.id==="crDoseIn"){const v=num(e.target.value);if(!(v>0&&v<=50)){e.target.value=nf1.format(state.settings.creatine.dose);toast("Bitte eine Dosis zwischen 0,1 und 50 g");return}state.settings.creatine.dose=Math.round(v*10)/10;saveSettings();renderToday();return}
+  if(e.target.id==="crDoseIn"){const v=Math.round(num(e.target.value)*10)/10;if(!(v>=0.1&&v<=50)){e.target.value=nf1.format(state.settings.creatine.dose);toast("Bitte eine Dosis zwischen 0,1 und 50 g");return}state.settings.creatine.dose=v;saveSettings();renderToday();drawSheet();return}
   if(e.target.id==="crTime"&&/^\d{2}:\d{2}$/.test(e.target.value)){state.settings.creatine.time=e.target.value;saveSettings();crWasDue=null;renderToday();drawSheet();return}const c=e.target.closest("[data-est]");if(c){sheet.est[+c.dataset.est].on=c.checked;drawSheet()}});
 
-let toastTimer;
-function toast(msg,undo){
-  const el=$("toast");clearTimeout(toastTimer);el.innerHTML="";el.hidden=true;void el.offsetWidth;
+let toastTimer,toastHold=0,toastQueue=[];
+function toast(msg,undo,opts){
+  const el=$("toast"),low=opts&&opts.low;
+  if(low&&!el.hidden&&Date.now()<toastHold){toastQueue.push([msg,undo,opts]);return}
+  toastHold=undo||/nicht|fehlgeschlagen|voll|beschädigt/i.test(msg)?Date.now()+(undo?4600:2300):0;clearTimeout(toastTimer);el.innerHTML="";el.hidden=true;void el.offsetWidth;
   const s=document.createElement("span");s.textContent=msg;el.appendChild(s);
   if(undo){const b=document.createElement("button");b.textContent="Widerrufen";b.onclick=()=>{undo();el.hidden=true};el.appendChild(b)}
-  el.classList.remove("out");el.hidden=false;toastTimer=setTimeout(()=>{el.classList.add("out");toastTimer=setTimeout(()=>{el.hidden=true;el.classList.remove("out")},160)},undo?4500:2200);
+  el.classList.remove("out");el.hidden=false;toastTimer=setTimeout(()=>{el.classList.add("out");toastTimer=setTimeout(()=>{el.hidden=true;el.classList.remove("out");toastHold=0;const q=toastQueue.shift();if(q)toast(...q)},160)},undo?4500:2200);
 }
 
 // iOS Safari only shows :active when a touch listener exists
@@ -1991,7 +2138,10 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 
 // day rollover while the app stays open
 let lastToday=today();
-setInterval(()=>{const t=today();if(t!==lastToday){if(state.date===lastToday)state.date=t;lastToday=t;renderAll()}creatineReminder()},60000);
+function syncToday(){const t=today();if(t!==lastToday){if(state.date===lastToday)state.date=t;lastToday=t;renderAll()}}
+setInterval(()=>{syncToday();creatineReminder()},60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncToday()});
+addEventListener("pageshow",syncToday);addEventListener("focus",syncToday);
 
 // a hairline under the top bar once the page has scrolled under it
 {const sc=$("scroller"),edge=()=>{const on=sc.scrollTop>4?"1":"0";if(sc.dataset.top!==on){sc.dataset.top=on;$("topbar").classList.toggle("scrolled",on==="1")}};sc.addEventListener("scroll",edge,{passive:true});edge()}
