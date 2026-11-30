@@ -7,7 +7,7 @@ Kalorien-, Makro- und Trinkzähler fürs Handy. Eine einzige HTML-Seite ohne Bui
 - Energy Dial mit verbleibenden, gegessenen und Ziel-Kalorien
 - Eiweiß, Kohlenhydrate und Fett mit eigenen Zielen
 - Lebensmittelliste (je 100 g), eigene Einträge, „Wie gestern“
-- Packungs-Scanner: Strichcode mit der Kamera scannen (oder die Nummer eintippen), Nährwerte kommen von Open Food Facts. Nutzt die Barcode-Erkennung des Browsers, sonst lädt er beim ersten Scan eine kleine zxing-Bibliothek von jsDelivr
+- Packungs-Scanner: Strichcode mit der Kamera scannen (oder die Nummer eintippen), Nährwerte kommen von Open Food Facts. Nutzt die Barcode-Erkennung des Browsers, sonst eine mitgelieferte zxing-Bibliothek aus `public/vendor/`
 - Favoriten: Lebensmittel mit dem Stern merken, sie stehen beim Eintragen ganz oben
 - Kochbuch: Gerichte aus einzelnen Zutaten zusammenstellen, direkt eingeben oder eine ganze Mahlzeit aus dem Tagebuch übernehmen, dann mit einem Tipp als ½, 1, 1½ oder 2 Portionen eintragen
 - Trinkzähler mit 150, 200, 250, 330, 500, 750 und 1000 ml
@@ -38,7 +38,9 @@ Logo ist ein geometrisches M (`public/icons/logo.svg`). Weitere Stile im Profil:
 
 ## Speicherung
 
-Auf der eigenen Domain speichert die App alles im Browser (`localStorage`), also nur auf dem jeweiligen Gerät. In der Claude-Version (Artifact) kommen Speicherung im Konto und der CSV-Export dazu.
+Auf der eigenen Domain speichert die App alles im Browser (`localStorage`), also nur auf dem jeweiligen Gerät. Unter Profil → Daten lässt sich alles als JSON-Datei sichern und wieder einspielen. Beschädigte Daten werden beim Start unter `kalorienbuch-v1-beschaedigt-<Zeit>` aufbewahrt statt überschrieben. In der Claude-Version (Artifact) kommen Speicherung im Konto und der CSV-Export dazu.
+
+Auf dem iPhone hat eine App auf dem Home-Bildschirm einen eigenen Speicher, getrennt von Safari. Wer sie löscht und neu hinzufügt (zum Beispiel für das dunkle Symbol), startet ohne Einträge und spielt danach die Sicherung ein.
 
 ## KI-Scanner (Foto und Text)
 
@@ -47,7 +49,14 @@ In der Claude-Version schätzt Claude direkt. In der Web-Version übernimmt das 
 | Name | Inhalt |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | dein API-Schlüssel von platform.claude.com |
-| `ACCESS_CODE` | ein selbst gewählter Code; in der App unter Profil → KI-Scanner eintragen |
+| `ACCESS_CODE` | ein langer Zufallscode, z. B. `openssl rand -base64 24`; in der App unter Profil → KI-Scanner eintragen |
+
+Schutz vor Missbrauch und Kosten:
+
+- Rate-Limits in `wrangler.jsonc`: höchstens 10 falsche Codes pro IP und Minute, 20 Schätzungen pro Code und Minute
+- Timeout 30 s, eine Wiederholung, `max_tokens` 1500, Anfragen über 7,5 MB und Bilder mit falschem Dateikopf werden abgewiesen
+- Die Antwort wird auf die Felder der App und sinnvolle Bereiche gekürzt; ins Log gehen nur Status und Token-Zahlen
+- Empfohlen: den API-Schlüssel in einem eigenen Anthropic-Workspace mit monatlichem Ausgabenlimit anlegen
 
 Ohne beide Secrets bleiben Kamera und KI in der Web-Version ausgeblendet. Lokal testen: dieselben Werte in eine Datei `.dev.vars` schreiben (wird nicht eingecheckt) und `npm run dev`.
 
@@ -58,8 +67,11 @@ public/
   index.html             die ganze App
   manifest.webmanifest   App-Name und Icons für den Home-Bildschirm
   sw.js                  Offline-Cache
-  icons/                 App-Icons
-src/worker.js            /api/status und /api/estimate, sonst die Dateien aus public/
+  manifest-dark.webmanifest  dasselbe mit dunklem Symbol
+  icons/                 App-Icons (hell und dunkel)
+  vendor/                Scanner-Bibliothek für iPhone (barcode-detector, zxing-wasm), selbst ausgeliefert
+  _headers               Sicherheits-Header für alle Seiten
+src/worker.js            /api/status, /api/estimate und /api/reminder.ics, sonst die Dateien aus public/
 wrangler.jsonc           Cloudflare-Konfiguration
 ```
 

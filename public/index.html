@@ -562,6 +562,7 @@ html[data-style="kraeftig"] .link-card{box-shadow:var(--card-shadow)}
 html:is([data-style="store"],[data-style="glas"]) .link-card{box-shadow:var(--tile-shadow)}
 .row-main.static{cursor:default}
 .text-btn.danger{color:#C0392B;width:100%}
+.text-btn.danger-soft{color:var(--muted)}
 .err{font-size:var(--t-footnote);color:var(--warn);margin:0}
 .hint{font-size:var(--t-footnote);color:var(--ink);background:var(--accent-soft);border-radius:var(--r-sm);padding:10px 12px;margin:0}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
@@ -1140,7 +1141,7 @@ const remoteSample={remote:true,async estimate(kind,text,photo){
   const code=getCode();if(!code)throw{code:"no_code"};
   const body={kind,text};
   if(photo){const img=await shrink(photo);if(!["image/jpeg","image/png","image/webp","image/gif"].includes(img.type))throw{code:"image_rejected"};body.image={media_type:img.type,data:await toBase64(img)}}
-  let r;try{r=await fetch("/api/estimate",{method:"POST",headers:{"content-type":"application/json","x-access-code":code},body:JSON.stringify(body)})}catch(e){throw{code:"offline"}}
+  let r;try{r=await fetch("/api/estimate",{method:"POST",headers:{"content-type":"application/json","x-access-code":code},body:JSON.stringify(body),signal:AbortSignal.timeout?AbortSignal.timeout(45000):undefined})}catch(e){throw{code:e&&(e.name==="TimeoutError"||e.name==="AbortError")?"timeout":"offline"}}
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok)throw{code:j.error||"failed"};
   return j;
@@ -1440,8 +1441,8 @@ function renderMe(){
     '<div class="field-row"><span class="lab">Kreatin zeigen</span><button class="switch" role="switch" data-show="creatine" aria-checked="'+(S.show.creatine!==false)+'" aria-label="Kreatin zeigen"></button></div>'+
   '</div></section>'+
 
-  (sample&&sample.remote?'<section class="p-sec"><span class="eyebrow">KI-Scanner</span><div class="group"><div class="field-row"><label for="aiCode">Zugangscode</label><input id="aiCode" type="password" autocomplete="off" style="width:150px" placeholder="'+(getCode()?"gespeichert":"eingeben")+'"></div></div>'+
-    '<p class="p-note">Fotos und Beschreibungen schätzt Macrolight über deinen eigenen API-Schlüssel, ein Scan kostet etwa 0,05 Cent. Der Code bleibt auf diesem Gerät.</p></section>':'')+
+  (sample&&sample.remote?'<section class="p-sec"><span class="eyebrow">KI-Scanner</span><div class="group"><div class="field-row"><label for="aiCode">Zugangscode</label><input id="aiCode" type="password" autocomplete="off" style="width:150px" placeholder="'+(getCode()?"gespeichert":"eingeben")+'"></div>'+(getCode()?'<button class="text-btn wide danger-soft" id="aiCodeDel" style="border-top:1px solid var(--hair)">Code von diesem Gerät entfernen</button>':'')+'</div>'+
+    '<p class="p-note">Foto oder Beschreibung gehen zur Schätzung an Anthropic (Claude) und werden dort nach spätestens 30 Tagen gelöscht. Macrolight selbst speichert sie nicht. Ein Scan kostet den Betreiber etwa 0,05 Cent. Der Code liegt nur auf diesem Gerät und wird bei jeder Schätzung mitgeschickt.</p></section>':'')+
   '<section class="p-sec"><span class="eyebrow">Daten</span><div class="group">'+
     '<button class="text-btn wide" id="backupOut">Sicherung erstellen</button>'+
     '<button class="text-btn wide" id="backupIn" style="border-top:1px solid var(--hair)">Sicherung einspielen</button>'+
@@ -1540,12 +1541,16 @@ function copyMeal(m){const d=state.date,src=day(addDays(d,-1)).entries.filter(e=
   const o=day(d,true);src.forEach(e=>o.entries.push({...JSON.parse(JSON.stringify(e)),id:uid(),t:Date.now()}));saveDay(d);renderToday()}
 // ---------- package scanner: barcode from the camera, nutrition from Open Food Facts ----------
 // the browser's own BarcodeDetector where it reads EAN codes (Chrome on Android); elsewhere (iPhone) a small zxing build, loaded on first use
-const BD_URL="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.js",EAN_KEY="macrolight-ean",CODE_FORMATS=["ean_13","ean_8","upc_a","upc_e"];
+// served from our own origin (no third party, works offline); the CDN copy is only a fallback and is pinned by its hash
+const BD_LOCAL="/vendor/barcode-detector-3.2.3.js",BD_WASM="/vendor/zxing_reader-3.1.6.wasm",BD_CDN="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.js",BD_SRI="sha384-ZQvvHKgw7Ktqkui5vapXokyfDpQcnXLZhR9hfFMh8rUQztTRNywKQdQ994308nhY",EAN_KEY="macrolight-ean",CODE_FORMATS=["ean_13","ean_8","upc_a","upc_e"];
 const canScan=()=>state.mode!=="db";
 let scanStream=null,scanTimer=0,scanDet=null,scanRun=0,scanLast={ean:"",t:0};
 async function getDetector(){
   if("BarcodeDetector" in window){try{const sup=await BarcodeDetector.getSupportedFormats(),f=CODE_FORMATS.filter(x=>sup.includes(x));if(f.length)return new BarcodeDetector({formats:f})}catch(e){}}
-  if(!window.BarcodeDetectionAPI)await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=BD_URL;sc.onload=res;sc.onerror=()=>rej(new Error("lib"));document.head.appendChild(sc)});
+  const load=(src,sri)=>new Promise((res,rej)=>{const sc=document.createElement("script");if(sri){sc.integrity=sri;sc.crossOrigin="anonymous"}sc.src=src;sc.onload=res;sc.onerror=()=>{sc.remove();rej(new Error("lib"))};document.head.appendChild(sc)});
+  let local=/^https?:$/.test(location.protocol);
+  if(!window.BarcodeDetectionAPI){if(local)try{await load(BD_LOCAL)}catch(e){local=false}if(!window.BarcodeDetectionAPI)await load(BD_CDN,BD_SRI)}
+  if(local)try{BarcodeDetectionAPI.setZXingModuleOverrides({locateFile:(p,pre)=>p.endsWith(".wasm")?BD_WASM:pre+p})}catch(e){}
   return new BarcodeDetectionAPI.BarcodeDetector({formats:CODE_FORMATS});
 }
 const scanMsg=(t,err)=>{const m=$("scanMsg");if(m){m.textContent=t;m.classList.toggle("err",!!err)}};
@@ -1665,7 +1670,7 @@ function backupIn(file){
 function exportCsv(){
   if(!downloads)return;
   // a cell starting with = + - @ would run as a formula in a spreadsheet
-  const q=v=>{v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},dn=v=>v==null||v===""?"":String(v).replace(".",",");
+  const q=v=>{v=String(v==null?"":v);if(/^[=+\-@\t\r\uFF1D\uFF0B\uFF0D\uFF20]/.test(v))v="'"+v;return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},dn=v=>v==null||v===""?"":String(v).replace(".",",");
   const rows=[["Datum","Typ","Mahlzeit","Bezeichnung","Menge","kcal","Eiweiß g","KH g","Fett g"]];
   Object.keys(state.days).sort().forEach(d=>{const o=day(d);
     o.entries.forEach(e=>rows.push([d,"Essen",(MEALS.find(m=>m.id===e.meal)||{label:""}).label,e.name,e.g?e.g+" g":"",e.kcal,dn(e.p),dn(e.c),dn(e.f)]));
@@ -1900,7 +1905,7 @@ async function runEstimate(){
     if(!items.length)sheet.estErr=photo?"Macrolight konnte auf dem Foto nichts schätzen. Versuch ein helleres Bild von schräg oben.":"Macrolight konnte daraus nichts schätzen. Beschreibe die Mahlzeit genauer.";
   }catch(e){
     const c=e&&e.code;
-    sheet.estErr=c==="rate_limited"?"Gerade zu viele Anfragen oder dein Nutzungslimit ist erreicht. Versuch es später erneut.":c==="not_granted"?"Die Schätzung ist für diese App nicht freigegeben.":c==="image_rejected"?"Dieses Bild geht nicht. Nimm ein JPEG- oder PNG-Foto.":c==="images_unavailable"?"Fotos gehen hier gerade nicht. Beschreib dein Essen stattdessen als Text.":c==="refused"?"Diese Anfrage kann Macrolight nicht auswerten.":c==="session_expired"?"Bitte melde dich neu an und versuch es erneut.":
+    sheet.estErr=c==="rate_limited"?"Das Nutzungslimit ist gerade erreicht. Versuch es später erneut.":c==="too_many"?"Gerade zu viele Versuche. Warte eine Minute und versuch es dann erneut.":c==="timeout"?"Das dauert gerade zu lange. Versuch es gleich noch einmal.":c==="overloaded"?"Der Dienst ist gerade überlastet. Versuch es in ein paar Minuten erneut.":c==="too_long"?"Das waren zu viele Bestandteile auf einmal. Teil die Mahlzeit auf.":c==="not_granted"?"Die Schätzung ist für diese App nicht freigegeben.":c==="image_rejected"?"Dieses Bild geht nicht. Nimm ein JPEG- oder PNG-Foto.":c==="images_unavailable"?"Fotos gehen hier gerade nicht. Beschreib dein Essen stattdessen als Text.":c==="refused"?"Diese Anfrage kann Macrolight nicht auswerten.":c==="session_expired"?"Bitte melde dich neu an und versuch es erneut.":
       c==="no_code"?"Trag zuerst unter Profil → KI-Scanner deinen Zugangscode ein.":c==="bad_code"?"Der Zugangscode stimmt nicht. Prüf ihn unter Profil → KI-Scanner.":
       c==="offline"?"Keine Verbindung. Versuch es mit Internet erneut.":c==="not_configured"?"Der KI-Scanner ist auf dem Server noch nicht eingerichtet.":
       c==="bad_key"?"Der API-Schlüssel auf dem Server wird nicht akzeptiert.":"Schätzung fehlgeschlagen. Versuch es erneut.";
@@ -2035,6 +2040,7 @@ $("meBody").addEventListener("click",e=>{
   if(t.closest("#resetLook")){setLook({...KB.DEF_LOOK});renderMe();toast("Darstellung zurückgesetzt");return}
   if(t.closest("#exportCsv"))exportCsv();
   if(t.closest("#backupOut,[data-backup-out]")){backupOut();return}
+  if(t.closest("#aiCodeDel")){try{localStorage.removeItem(CODE_KEY)}catch(e){}renderMe();toast("Zugangscode entfernt");return}
   if(t.closest("#backupIn")){const i=document.createElement("input");i.type="file";i.accept="application/json,.json";i.onchange=()=>{if(i.files&&i.files[0])backupIn(i.files[0])};i.click();return}
 });
 $("meBody").addEventListener("input",e=>{if(e.target.id==="customColor")KB.applyLook({...state.settings.look,accent:e.target.value})});
