@@ -1427,14 +1427,11 @@ function toggleCreatine(){
 }
 // a calendar entry with an alarm reminds you even when the app is closed (web apps cannot schedule notifications on the iPhone)
 function creatineCalendar(){
-  const c=state.settings.creatine,t=(c.time||"08:00").replace(":",""),dt=today().replace(/-/g,"");
-  // a separate window, so the app stays open while the calendar asks to add the entry
-  if(/^https?:$/.test(location.protocol)&&state.mode!=="db"){const u="/api/reminder.ics?t="+encodeURIComponent(c.time)+"&g="+encodeURIComponent(c.dose)+"&d="+dt;if(!window.open(u,"_blank"))location.href=u;return}
-  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Macrolight//DE","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:macrolight-kreatin-"+dt+"@macrolight",
-    "DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART:"+dt+"T"+t+"00","DURATION:PT5M","RRULE:FREQ=DAILY",
-    "SUMMARY:Kreatin nehmen ("+nf1.format(c.dose)+" g)","DESCRIPTION:In Macrolight abhaken.","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Kreatin nehmen","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
-  if(downloads){downloads.save({filename:"kreatin-erinnerung.ics",data:ics}).then(r=>{if(r&&r.saved)toast("Kalender-Datei gespeichert. Öffne sie, um die Erinnerung einzutragen.")}).catch(()=>toast("Datei nicht gespeichert"));return}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="kreatin-erinnerung.ics";document.body.appendChild(a);a.click();a.remove();
+  const c=state.settings.creatine,dt=today().replace(/-/g,"");
+  const q="/api/reminder.ics?t="+encodeURIComponent(c.time)+"&g="+encodeURIComponent(c.dose)+"&d="+dt;
+  // the website serves the calendar file; inside Claude (no own server, .ics cannot be saved there) the same address on the website is opened
+  const u=(/^https?:$/.test(location.protocol)&&state.mode!=="db"?"":"https://macrolight.fabianslops.workers.dev")+q;
+  if(!window.open(u,"_blank"))location.href=u;
 }
 // once a day, when the app is opened after the reminder time and nothing is checked yet
 const CR_TOAST="macrolight-cr-toast";let crWasDue=null;
