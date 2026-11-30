@@ -408,7 +408,7 @@ details.calc[open]>summary svg{transform:rotate(90deg)}
 .sheet-head{display:grid;grid-template-columns:var(--hit) 1fr var(--hit);align-items:center;gap:6px;padding:4px 10px 6px;flex:none;touch-action:none}
 .sheet-head h3{margin:0;text-align:center;font-size:var(--t-body);font-weight:600;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet.tall{height:min(94%,860px)}
-.sheet-body{flex:1;overflow-y:auto;padding:6px 20px 22px;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch}
+.sheet-body{flex:1;overflow-y:auto;padding:6px 20px 40px;scroll-padding-top:10px;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch}
 .sheet-body>*{flex-shrink:0}
 .search{display:flex;align-items:center;gap:8px;background:var(--sunk);border-radius:calc(10px * var(--rk,1));padding:0 12px;min-height:40px}
 .search svg{width:17px;height:17px;color:var(--muted);flex:none}
@@ -487,8 +487,10 @@ html[data-look="dark"]{--press-hi:rgba(255,255,255,.06);--soft-hi:rgb(255 255 25
 .photo-x:active svg{transform:scale(.9)}
 .photo{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;max-width:100%;display:grid;place-items:center;background:var(--sunk)}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
-.photo-empty{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:16px;color:var(--muted);font-size:var(--t-footnote)}
-.photo-empty svg{width:32px;height:32px;margin-bottom:6px;color:var(--ink);opacity:.5}
+.photo.empty{aspect-ratio:auto;place-items:stretch;cursor:pointer}
+.photo-empty{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;color:var(--muted);font-size:var(--t-footnote)}
+.photo-empty>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.photo-empty svg{width:26px;height:26px;flex:none;color:var(--ink);opacity:.5}
 .photo-empty b{color:var(--ink);font-size:var(--t-subhead);font-weight:500}
 .photo.busy::after{content:"";position:absolute;left:0;right:0;height:1.5px;top:0;background:var(--accent);box-shadow:0 0 0 6px var(--accent-soft);animation:scan 1.4s ease-in-out infinite alternate}
 @keyframes scan{to{top:calc(100% - 2px)}}
@@ -1312,7 +1314,7 @@ function renderMe(){
   '</div></section>'+
 
   (sample&&sample.remote?'<section class="p-sec"><span class="eyebrow">KI-Scanner</span><div class="group"><div class="field-row"><label for="aiCode">Zugangscode</label><input id="aiCode" type="password" autocomplete="off" style="width:150px" placeholder="'+(getCode()?"gespeichert":"eingeben")+'"></div></div>'+
-    '<p class="p-note">Fotos und Beschreibungen schätzt Claude Haiku über deinen eigenen API-Schlüssel, ein Scan kostet etwa 0,05 Cent. Der Code bleibt auf diesem Gerät.</p></section>':'')+
+    '<p class="p-note">Fotos und Beschreibungen schätzt Macrolight über deinen eigenen API-Schlüssel, ein Scan kostet etwa 0,05 Cent. Der Code bleibt auf diesem Gerät.</p></section>':'')+
   '<section class="p-sec"><span class="eyebrow">Daten</span>'+(downloads?'<div class="group"><button class="text-btn wide" id="exportCsv">Als CSV exportieren</button></div>':'')+
   '<p class="p-note">'+(state.mode==="db"?"Deine Einträge sind privat in deinem Konto gespeichert und auf allen deinen Geräten verfügbar.":"Deine Einträge liegen nur auf diesem Gerät.")+' '+(n=>n===1?"1 Tag":n+" Tage")(Object.keys(state.days).filter(d=>day(d).entries.length||day(d).water.length).length)+' erfasst.</p></section>'+
   '<div class="brand-foot">'+LOGO_SVG+'<span>Macrolight</span></div>';
@@ -1520,19 +1522,19 @@ function drawSheet(){
       const cam=!!imageCaps,label=sheet.scanMode==="etikett";
       if(cam){
         h+=segHTML([["teller","Mahlzeit"],["etikett","Nährwerttabelle"]],sheet.scanMode,"data-scanmode","small")+
-          '<div class="photo'+(sheet.estBusy&&sheet.photo?" busy":"")+'">'+(sheet.photoUrl?'<img src="'+sheet.photoUrl+'" alt="Dein Foto">'+(sheet.estBusy?'':'<button class="photo-x" id="photoDel" aria-label="Foto entfernen">'+svgI("x")+'</button>'):
-            '<div class="photo-empty">'+svgI("cam")+'<b>'+(label?"Nährwerttabelle fotografieren":"Teller fotografieren")+'</b><span>'+(label?"Gerade von vorne, die Zahlen gut lesbar.":"Von schräg oben, der ganze Teller im Bild.")+'</span></div>')+'</div>'+
+          '<div class="photo'+(sheet.photoUrl?"":" empty")+(sheet.estBusy&&sheet.photo?" busy":"")+'"'+(sheet.photoUrl?'':' data-pick="camIn" role="button" tabindex="0"')+'>'+(sheet.photoUrl?'<img src="'+sheet.photoUrl+'" alt="Dein Foto">'+(sheet.estBusy?'':'<button class="photo-x" id="photoDel" aria-label="Foto entfernen">'+svgI("x")+'</button>'):
+            '<div class="photo-empty">'+svgI("cam")+'<div><b>'+(label?"Nährwerttabelle fotografieren":"Teller fotografieren")+'</b><span>'+(label?"Gerade von vorne, die Zahlen gut lesbar.":"Von schräg oben, der ganze Teller im Bild.")+'</span></div></div>')+'</div>'+
           '<div class="duo"><button class="primary" data-pick="camIn"'+(sheet.estBusy?" disabled":"")+'>'+svgI("cam")+'Kamera</button><button class="secondary" data-pick="galIn"'+(sheet.estBusy?" disabled":"")+'>'+svgI("gal")+'Galerie</button></div>'+
-          '<p class="note">Das Foto geht nur für diese Schätzung an Claude und wird nicht gespeichert.</p>';
+          '<p class="note">Das Foto wird nur für diese Schätzung übertragen und nicht gespeichert.</p>';
       }
       // without a photo the text alone is enough: the field asks what you ate; with a photo it is a note to it
       const note=cam&&!!sheet.photo,textMain=!cam||(!sheet.photo&&!!sheet.estText.trim());
       h+='<div>'+(cam&&!sheet.photo?'<div class="list-label">Oder beschreiben</div>':'')+'<div class="inputs"><div class="inp area"><textarea id="aiText" aria-label="'+(note?"Notiz zum Foto":"Was hast du gegessen?")+'" placeholder="'+(note?"Notiz zum Foto, z. B. nur die Hälfte gegessen":"Was hast du gegessen? z. B. 2 Brötchen mit Butter und Gouda, ein Cappuccino")+'">'+esc(sheet.estText)+'</textarea></div></div></div>'+
-        '<button class="'+(textMain?"primary":"secondary")+'" id="aiGo"'+(sheet.estBusy?" disabled":"")+'>'+(sheet.estBusy?(sheet.photo?"Claude sieht sich das Foto an …":"Claude schätzt …"):(sheet.photo?"Erneut schätzen":"Schätzen"))+'</button>';
-      if(sheet.estErr)h+='<p class="err">'+esc(sheet.estErr)+'</p>';
+        '<button class="'+(textMain?"primary":"secondary")+'" id="aiGo"'+(sheet.estBusy?" disabled":"")+'>'+(sheet.estBusy?"Macrolight schätzt …":(sheet.photo?"Erneut schätzen":"Schätzen"))+'</button>';
+      if(sheet.estErr)h+='<p class="err" id="estErr">'+esc(sheet.estErr)+'</p>';
       if(sheet.hint&&sheet.est&&sheet.est.length)h+='<p class="hint">'+esc(sheet.hint)+'</p>';
       if(sheet.est&&sheet.est.length){
-        h+='<div><div class="list-label">Schätzung · bitte prüfen</div><div class="group">'+sheet.est.map((e,i)=>'<label class="est"><input type="checkbox" data-est="'+i+'"'+(e.on?" checked":"")+'><span class="em"><div class="row-title">'+esc(e.name)+'</div><div class="row-sub">'+esc(e.menge||"")+(e.menge?" · ":"")+"E "+nf.format(e.p)+" · K "+nf.format(e.c)+" · F "+nf.format(e.f)+'</div></span><span class="row-val">'+nf.format(e.kcal)+'</span></label>').join("")+'</div></div>'+
+        h+='<div id="estBox"><div class="list-label">Schätzung · bitte prüfen</div><div class="group">'+sheet.est.map((e,i)=>'<label class="est"><input type="checkbox" data-est="'+i+'"'+(e.on?" checked":"")+'><span class="em"><div class="row-title">'+esc(e.name)+'</div><div class="row-sub">'+esc(e.menge||"")+(e.menge?" · ":"")+"E "+nf.format(e.p)+" · K "+nf.format(e.c)+" · F "+nf.format(e.f)+'</div></span><span class="row-val">'+nf.format(e.kcal)+'</span></label>').join("")+'</div></div>'+
           '<button class="primary" id="aiAdd">'+(n=>n===1?"1 Eintrag":n+" Einträge")(sheet.est.filter(e=>e.on).length)+' übernehmen · '+nf.format(sheet.est.filter(e=>e.on).reduce((a,e)=>a+e.kcal,0))+' kcal</button>';
       }
     }
@@ -1639,7 +1641,7 @@ function drawFoods(){
   if(fs.length)secs.push(["Lebensmittel",fs.map(f=>row('data-food="'+esc(f.name)+'"',f.name,"1 "+f.pl+" = "+f.pg+" g",nf.format(f.k)+" / 100 g")).join("")]);
   let h=(!q&&!favs().length?'<p class="tip">'+svgI("star")+'Merk dir Lebensmittel mit dem Stern als Favorit. Sie stehen dann hier ganz oben.</p>':'')+
     secs.map((x,i)=>'<div'+(i?' style="margin-top:16px"':'')+'><div class="list-label">'+x[0]+'</div><div class="group">'+x[1]+'</div></div>').join("");
-  if(!secs.length)h='<p class="note" style="text-align:center;padding:24px 0">Nichts gefunden. Trag es unter „Gericht erstellen“ ein'+(sample?' oder lass Claude schätzen':'')+'.</p>';
+  if(!secs.length)h='<p class="note" style="text-align:center;padding:24px 0">Nichts gefunden. Trag es unter „Gericht erstellen“ ein'+(sample?' oder lass Macrolight schätzen':'')+'.</p>';
   box.innerHTML=h;
 }
 const toItem=x=>{const g=Math.max(0,Math.round(num(x.gramm))),it={name:String(x.name||"Unbekannt").slice(0,60),menge:String(x.menge||"").slice(0,40),kcal:Math.max(0,Math.round(num(x.kcal))),p:Math.max(0,num(x.protein)),c:Math.max(0,num(x.kohlenhydrate)),f:Math.max(0,num(x.fett)),g,on:true};
@@ -1662,16 +1664,17 @@ async function runEstimate(){
     if(photo&&res&&res.essen===false){sheet.estErr="Auf dem Foto ist kein Essen zu erkennen. Versuch es mit einem anderen Bild.";return}
     const items=(res&&Array.isArray(res.items)?res.items:[]).map(toItem).filter(x=>x.kcal>0);
     sheet.est=items;sheet.hint=res&&typeof res.hinweis==="string"?res.hinweis.slice(0,200):"";
-    if(!items.length)sheet.estErr=photo?"Claude konnte auf dem Foto nichts schätzen. Versuch ein helleres Bild von schräg oben.":"Claude konnte daraus nichts schätzen. Beschreibe die Mahlzeit genauer.";
+    if(!items.length)sheet.estErr=photo?"Macrolight konnte auf dem Foto nichts schätzen. Versuch ein helleres Bild von schräg oben.":"Macrolight konnte daraus nichts schätzen. Beschreibe die Mahlzeit genauer.";
   }catch(e){
     const c=e&&e.code;
-    sheet.estErr=c==="rate_limited"?"Gerade zu viele Anfragen oder dein Nutzungslimit ist erreicht. Versuch es später erneut.":c==="not_granted"?"Claude ist für diese App nicht freigegeben.":c==="image_rejected"?"Dieses Bild geht nicht. Nimm ein JPEG- oder PNG-Foto.":c==="images_unavailable"?"Fotos gehen hier gerade nicht. Beschreib dein Essen stattdessen als Text.":c==="refused"?"Claude kann diese Anfrage nicht auswerten.":c==="session_expired"?"Bitte melde dich neu an und versuch es erneut.":
+    sheet.estErr=c==="rate_limited"?"Gerade zu viele Anfragen oder dein Nutzungslimit ist erreicht. Versuch es später erneut.":c==="not_granted"?"Die Schätzung ist für diese App nicht freigegeben.":c==="image_rejected"?"Dieses Bild geht nicht. Nimm ein JPEG- oder PNG-Foto.":c==="images_unavailable"?"Fotos gehen hier gerade nicht. Beschreib dein Essen stattdessen als Text.":c==="refused"?"Diese Anfrage kann Macrolight nicht auswerten.":c==="session_expired"?"Bitte melde dich neu an und versuch es erneut.":
       c==="no_code"?"Trag zuerst unter Profil → KI-Scanner deinen Zugangscode ein.":c==="bad_code"?"Der Zugangscode stimmt nicht. Prüf ihn unter Profil → KI-Scanner.":
       c==="offline"?"Keine Verbindung. Versuch es mit Internet erneut.":c==="not_configured"?"Der KI-Scanner ist auf dem Server noch nicht eingerichtet.":
       c==="bad_key"?"Der API-Schlüssel auf dem Server wird nicht akzeptiert.":"Schätzung fehlgeschlagen. Versuch es erneut.";
     if(c==="not_granted")sample=null;
     if(c==="images_unavailable"){imageCaps=null;applyImageCaps()}
-  }finally{sheet.estBusy=false;if(!$("overlay").hidden&&sheet.view==="add")drawSheet()}
+  }finally{sheet.estBusy=false;if(!$("overlay").hidden&&sheet.view==="add"){drawSheet();
+    const box=$("estBox")||$("estErr");if(box)requestAnimationFrame(()=>box.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}))}}
 }
 function onPicked(input){
   const file=input.files&&input.files[0];input.value="";if(!file)return;
