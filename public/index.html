@@ -451,6 +451,7 @@ details.calc[open]>summary svg{transform:rotate(90deg)}
 .chipline{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
 .chipline::-webkit-scrollbar{display:none}
 .chipline .pill{flex:none}
+.pill.quiet{min-width:44px;justify-content:center}
 .per100{font-size:var(--t-footnote);color:var(--muted);text-align:center;margin:0}
 .primary{width:100%;min-height:50px;border:0;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);font-size:var(--t-body);font-weight:600;box-shadow:inset 0 1px 0 var(--press-hi),0 1px 2px rgba(0,0,0,.10),var(--accent-lift);transition:transform 160ms var(--ease),opacity var(--dur)}
 .secondary{box-shadow:inset 0 1px 0 var(--soft-hi)}
@@ -1524,8 +1525,10 @@ function drawSheet(){
           '<div class="duo"><button class="primary" data-pick="camIn"'+(sheet.estBusy?" disabled":"")+'>'+svgI("cam")+'Kamera</button><button class="secondary" data-pick="galIn"'+(sheet.estBusy?" disabled":"")+'>'+svgI("gal")+'Galerie</button></div>'+
           '<p class="note">Das Foto geht nur für diese Schätzung an Claude und wird nicht gespeichert.</p>';
       }
-      h+='<div class="inputs"><div class="inp area"><textarea id="aiText" aria-label="'+(cam?"Notiz für Claude":"Was hast du gegessen?")+'" placeholder="'+(cam?"Notiz, z. B. nur die Hälfte gegessen":"Was hast du gegessen? z. B. 2 Brötchen mit Butter und Gouda")+'">'+esc(sheet.estText)+'</textarea></div></div>'+
-        '<button class="'+(cam?"secondary":"primary")+'" id="aiGo"'+(sheet.estBusy?" disabled":"")+'>'+(sheet.estBusy?(sheet.photo?"Claude sieht sich das Foto an …":"Claude schätzt …"):(sheet.photo?"Erneut schätzen":"Schätzen"))+'</button>';
+      // without a photo the text alone is enough: the field asks what you ate; with a photo it is a note to it
+      const note=cam&&!!sheet.photo,textMain=!cam||(!sheet.photo&&!!sheet.estText.trim());
+      h+='<div>'+(cam&&!sheet.photo?'<div class="list-label">Oder beschreiben</div>':'')+'<div class="inputs"><div class="inp area"><textarea id="aiText" aria-label="'+(note?"Notiz zum Foto":"Was hast du gegessen?")+'" placeholder="'+(note?"Notiz zum Foto, z. B. nur die Hälfte gegessen":"Was hast du gegessen? z. B. 2 Brötchen mit Butter und Gouda, ein Cappuccino")+'">'+esc(sheet.estText)+'</textarea></div></div></div>'+
+        '<button class="'+(textMain?"primary":"secondary")+'" id="aiGo"'+(sheet.estBusy?" disabled":"")+'>'+(sheet.estBusy?(sheet.photo?"Claude sieht sich das Foto an …":"Claude schätzt …"):(sheet.photo?"Erneut schätzen":"Schätzen"))+'</button>';
       if(sheet.estErr)h+='<p class="err">'+esc(sheet.estErr)+'</p>';
       if(sheet.hint&&sheet.est&&sheet.est.length)h+='<p class="hint">'+esc(sheet.hint)+'</p>';
       if(sheet.est&&sheet.est.length){
@@ -1535,7 +1538,8 @@ function drawSheet(){
     }
     b.innerHTML=h;
     if(sheet.tab==="food"){drawFoods();const q=$("q");q.addEventListener("input",()=>{sheet.q=q.value;drawFoods()})}
-    if(sheet.tab==="ai"){const t=$("aiText");t.addEventListener("input",()=>{sheet.estText=t.value})}
+    if(sheet.tab==="ai"){const t=$("aiText");t.addEventListener("input",()=>{sheet.estText=t.value;
+      const g=$("aiGo");if(g&&imageCaps&&!sheet.photo){const m=!!t.value.trim();g.classList.toggle("primary",m);g.classList.toggle("secondary",!m)}})}
   }else if(sheet.view==="amount"){
     const f=sheet.food;$("sheetTitle").textContent=f.name;
     const pk=sheet.picking;
