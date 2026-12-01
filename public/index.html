@@ -1611,7 +1611,7 @@ function renderMe(){
   '</details></div>'+
   '<p class="p-note">Nach Mifflin-St Jeor. Eiweiß 2 g je kg, Fett 30 %, Rest Kohlenhydrate, Trinken 35 ml je kg. Richtwerte, keine ärztliche Beratung.</p></section>'+
 
-  '<section class="p-sec"><div class="p-head"><span class="eyebrow" role="heading" aria-level="2">Darstellung</span><button class="switch" role="switch" id="lookSwitch" aria-checked="'+showLook+'" aria-label="Farben und Stil zeigen"></button></div>'+
+  '<section class="p-sec"><div class="p-head"><span class="eyebrow" role="heading" aria-level="2">Darstellung</span><button class="switch" role="switch" id="lookSwitch" aria-checked="'+showLook+'" aria-label="Farben, Stil, Schrift und App-Symbol zeigen"></button></div>'+
   '<div class="group">'+
     '<div class="field-row"><span class="lab">Weihnachtsdeko</span><button class="switch" role="switch" id="xmasSwitch" aria-checked="'+xmasOn()+'" aria-label="Weihnachtsdeko"></button></div>'+
     '<div class="field-row"><span class="lab">Haptisches Feedback</span><button class="switch" role="switch" id="hapSwitch" aria-checked="'+(S.haptics!==false)+'" aria-label="Haptisches Feedback"></button></div>'+
@@ -1626,12 +1626,12 @@ function renderMe(){
     '<div class="block"><span class="lab">Schriftgröße</span>'+segHTML([["klein","Klein"],["normal","Normal"],["gross","Groß"],["xl","Sehr groß","XL"]],L.size,'data-lk="size" data-val')+'</div>'+
     '<div class="block"><span class="lab">Ecken</span>'+segHTML([["eckig","Eckig"],["weich","Weich"],["rund","Rund"]],L.radius,'data-lk="radius" data-val')+'</div>'+
   '</div><p class="p-note">„Kräftig“ zeigt farbige Karten auf Creme, „Klar“ die ruhige Fassung ohne Karten. „Glas“ legt die Kacheln als Milchglas über weiche Farbflächen, die Farben kommen vom Hintergrund oder von deiner Akzentfarbe. „Weiß“ zeigt deckende weiße Kacheln. Ohne eigene Farben nimmt der Hintergrund Töne deiner Akzentfarbe. „Automatisch“ folgt deinem Gerät. Die Schriftgröße folgt zusätzlich der Textgröße deines iPhones.</p><div class="group" style="margin-top:12px"><button class="text-btn wide" id="resetLook" style="color:var(--ink)">Darstellung zurücksetzen</button></div></div>'+
-  (showLook?'':'<p class="p-note">Farben, Stil und Schrift sind ausgeblendet. Mit dem Schalter oben holst du sie zurück.</p>')+'</section>'+
+  (showLook?'':'<p class="p-note">Farben, Stil, Schrift und App-Symbol sind ausgeblendet. Mit dem Schalter oben holst du sie zurück.</p>')+'</section>'+
 
   '<section class="p-sec look-dep"'+(showLook?'':' hidden')+'><span class="eyebrow" role="heading" aria-level="2">Schrift</span><div class="group">'+Object.keys(KB.FONTS).map(k=>{const f=KB.FONTS[k];
     return '<button class="fontopt" data-lk="font" data-val="'+k+'" aria-pressed="'+(L.font===k)+'"><span><span class="fn1 num" style="font-family:'+esc(f.d)+'">1.840 kcal</span><span class="fn2" style="font-family:'+esc(f.b)+'">'+esc(f.name)+'</span></span><span class="chk">'+svgI("check")+'</span></button>'}).join("")+'</div></section>'+
 
-  (window.claude&&window.claude.use?'':'<section class="p-sec"><span class="eyebrow" role="heading" aria-level="2">App-Symbol</span><div class="group"><div class="iconopts" role="group" aria-label="App-Symbol">'+
+  (window.claude&&window.claude.use?'':'<section class="p-sec look-dep"'+(showLook?'':' hidden')+'><span class="eyebrow" role="heading" aria-level="2">App-Symbol</span><div class="group"><div class="iconopts" role="group" aria-label="App-Symbol">'+
     [["hell","Hell","/icons/icon-192.png?v=2"],["dunkel","Dunkel","/icons/icon-192-dark.png?v=2"]].map(o=>'<button class="iconopt" data-appicon="'+o[0]+'" aria-pressed="'+(appIcon()===o[0])+'"><img src="'+o[2]+'" alt="" width="60" height="60">'+o[1]+'</button>').join("")+
     '</div></div>'+(standalone()?
       '<div class="group" style="margin-top:12px"><button class="text-btn wide" data-backup-out>1. Sicherung erstellen</button><a class="text-btn wide" style="border-top:1px solid var(--hair)" id="iconSafari" href="/?icon='+appIcon()+'" target="_blank" rel="noopener">2. In Safari öffnen</a></div>'+
