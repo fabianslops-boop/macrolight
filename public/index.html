@@ -1646,7 +1646,7 @@ function renderMe(){
   '</div></section>'+
 
   (sample&&sample.remote?'<section class="p-sec"><span class="eyebrow" role="heading" aria-level="2">KI-Scanner</span><div class="group"><div class="field-row"><label for="aiCode">Zugangscode</label><input id="aiCode" type="password" autocomplete="off" style="width:150px" placeholder="'+(getCode()?"gespeichert":"eingeben")+'"></div>'+(getCode()?'<button class="text-btn wide danger-soft" id="aiCodeDel" style="border-top:1px solid var(--hair)">Code von diesem Gerät entfernen</button>':'')+'</div>'+
-    '<p class="p-note">Foto oder Beschreibung gehen zur Schätzung an Anthropic (Claude) und werden dort nach spätestens 30 Tagen gelöscht. Macrolight selbst speichert sie nicht. Ein Scan kostet den Betreiber etwa 0,05 Cent. Der Code liegt nur auf diesem Gerät und wird bei jeder Schätzung mitgeschickt.</p></section>':'')+
+    '<p class="p-note">Fotos und Beschreibungen werden nur für die Schätzung verwendet und nicht gespeichert. Ein Scan kostet den Betreiber etwa 0,05 Cent. Der Code liegt nur auf diesem Gerät und wird bei jeder Schätzung mitgeschickt.</p></section>':'')+
   '<section class="p-sec"><span class="eyebrow" role="heading" aria-level="2">Daten</span><div class="group">'+
     '<button class="text-btn wide" id="backupOut">Sicherung erstellen</button>'+
     '<button class="text-btn wide" id="backupIn" style="border-top:1px solid var(--hair)">Sicherung einspielen</button>'+
@@ -1962,7 +1962,7 @@ function drawSheet(){
           '<div class="photo'+(sheet.photoUrl?"":" empty")+(sheet.estBusy&&sheet.photo?" busy":"")+'"'+(sheet.photoUrl?'':' data-pick="camIn" role="button" tabindex="0"')+'>'+(sheet.photoUrl?'<img src="'+sheet.photoUrl+'" alt="Dein Foto">'+(sheet.estBusy?'':'<button class="photo-x" id="photoDel" aria-label="Foto entfernen">'+svgI("x")+'</button>'):
             '<div class="photo-empty">'+svgI("cam")+'<div><b>'+(label?"Nährwerttabelle fotografieren":"Teller fotografieren")+'</b><span>'+(label?"Gerade von vorne, die Zahlen gut lesbar.":"Von schräg oben, der ganze Teller im Bild.")+'</span></div></div>')+'</div>'+
           '<div class="duo"><button class="primary" data-pick="camIn"'+(sheet.estBusy?" disabled":"")+'>'+svgI("cam")+'Kamera</button><button class="secondary" data-pick="galIn"'+(sheet.estBusy?" disabled":"")+'>'+svgI("gal")+'Galerie</button></div>'+
-          '<p class="note">Foto und Text gehen zur Schätzung an Anthropic (Claude) und werden dort nach spätestens 30 Tagen gelöscht. Macrolight speichert sie nicht.</p>';
+          '<p class="note">Foto und Text werden nur für diese Schätzung verwendet und nicht gespeichert.</p>';
       }
       // without a photo the text alone is enough: the field asks what you ate; with a photo it is a note to it
       const note=cam&&!!sheet.photo,textMain=!cam||(!sheet.photo&&!!sheet.estText.trim());
@@ -2140,7 +2140,7 @@ async function runEstimate(){
     sheet.estErr=c==="rate_limited"?"Das Nutzungslimit ist gerade erreicht. Versuch es später erneut.":c==="too_many"?"Gerade zu viele Versuche. Warte eine Minute und versuch es dann erneut.":c==="timeout"?"Das dauert gerade zu lange. Versuch es gleich noch einmal.":c==="overloaded"?"Der Dienst ist gerade überlastet. Versuch es in ein paar Minuten erneut.":c==="too_long"?"Das waren zu viele Bestandteile auf einmal. Teil die Mahlzeit auf.":c==="not_granted"?"Die Schätzung ist für diese App nicht freigegeben.":c==="image_rejected"?"Dieses Bild geht nicht. Nimm ein JPEG- oder PNG-Foto.":c==="images_unavailable"?"Fotos gehen hier gerade nicht. Beschreib dein Essen stattdessen als Text.":c==="refused"?"Diese Anfrage kann Macrolight nicht auswerten.":c==="session_expired"?"Bitte melde dich neu an und versuch es erneut.":
       c==="no_code"?"Trag zuerst unter Profil → KI-Scanner deinen Zugangscode ein.":c==="bad_code"?"Der Zugangscode stimmt nicht. Prüf ihn unter Profil → KI-Scanner.":
       c==="offline"?"Keine Verbindung. Versuch es mit Internet erneut.":c==="not_configured"?"Der KI-Scanner ist auf dem Server noch nicht eingerichtet.":
-      c==="bad_key"?"Der API-Schlüssel auf dem Server wird nicht akzeptiert.":"Schätzung fehlgeschlagen. Versuch es erneut.";
+      c==="bad_key"?"Die Schätzung ist gerade nicht verfügbar.":"Schätzung fehlgeschlagen. Versuch es erneut.";
     if(c==="not_granted")sample=null;
     if(c==="images_unavailable"){imageCaps=null;applyImageCaps()}
   }finally{sheet.estBusy=false;if(still()){drawSheet();
