@@ -593,6 +593,15 @@ html:is([data-style="store"],[data-style="glas"]) .link-card{box-shadow:var(--ti
 .row-main.static{cursor:default}
 .text-btn.danger{color:var(--danger);width:100%}
 .text-btn.danger-soft{color:var(--muted)}
+.g-btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 16px;text-decoration:none;color:var(--ink);font-weight:600;font-size:var(--t-body)}
+.g-btn svg{width:20px;height:20px;flex:none}
+.g-btn:active{background:var(--sunk)}
+.acct{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.acct-av{width:42px;height:42px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:600;font-size:var(--t-title3);flex:none}
+.acct-tx{display:flex;flex-direction:column;min-width:0;gap:2px}
+.acct-tx b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-tx small{font-size:var(--t-footnote);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link-btn{border:0;background:none;padding:0;font:inherit;color:var(--danger);text-decoration:underline;text-underline-offset:2px}
 .err{font-size:var(--t-footnote);color:var(--warn);margin:0}
 .hint{font-size:var(--t-footnote);color:var(--ink);background:var(--accent-soft);border-radius:var(--r-sm);padding:10px 12px;margin:0}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
@@ -1155,6 +1164,7 @@ function flushCache(){if(cacheQ){clearTimeout(cacheQ);cacheQ=0;cacheWrite()}}
 addEventListener("pagehide",flushCache);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushCache()});
 function persist(docId,getBody){
   queueCache();
+  if(cloud.on){cloud.dirty[docId]=Date.now();cloudKeep();cloudPushSoon()}
   if(state.mode!=="db")return;
   dirty.add(docId);
   clearTimeout(timers[docId]);
@@ -1173,6 +1183,86 @@ function persist(docId,getBody){
 const day=(d,create)=>{if(!state.days[d]){const o=normDay(null);if(!create)return o;state.days[d]=o}return state.days[d]};
 function saveDay(date){const id="d-"+date;persist(id,()=>{const o=day(date);return{date,entries:o.entries,water:o.water,weight:o.weight,creatine:o.creatine||null}})}
 function saveSettings(){persist("settings",()=>JSON.parse(JSON.stringify(state.settings)))}
+const dayBody=d=>{const o=day(d);return{entries:o.entries,water:o.water,weight:o.weight,creatine:o.creatine||null}};
+
+// ---------- cloud: sign in with Google, the diary is kept in Macrolight's database (website only) ----------
+// Every changed day is marked with the time of the change and uploaded shortly after; the newer change of a day wins.
+// Marks survive closing the app, so changes made offline go up later.
+const CLOUD_KEY="macrolight-cloud";
+const cloud={on:false,avail:false,user:null,since:0,dirty:{},last:0,busy:false,err:"",timer:0};
+try{const o=JSON.parse(localStorage.getItem(CLOUD_KEY)||"null");if(o&&o.user){cloud.user=o.user;cloud.on=true;cloud.since=+o.since||0;cloud.dirty=o.dirty&&typeof o.dirty==="object"?o.dirty:{};cloud.last=+o.last||0}}catch(e){}
+function cloudKeep(){try{localStorage.setItem(CLOUD_KEY,JSON.stringify(cloud.user?{user:cloud.user,since:cloud.since,dirty:cloud.dirty,last:cloud.last}:null))}catch(e){}}
+async function cloudApi(method,path,body){
+  let r;try{r=await fetch(path,{method,credentials:"same-origin",headers:{"content-type":"application/json","x-ml":"1"},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined})}catch(e){throw{status:0}}
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw{status:r.status,error:j.error};
+  return j;
+}
+function cloudPushSoon(){clearTimeout(cloud.timer);cloud.timer=setTimeout(()=>cloudSync(),1200)}
+function cloudSignedOut(msg){cloud.on=false;cloud.user=null;cloud.dirty={};cloud.since=0;cloudKeep();if(state.view==="me")renderMe();if(msg)toast(msg)}
+// two versions of the same day (before the first sign-in on a second device): keep everything from both
+function mergeDay(a,b){const key=x=>x.id||JSON.stringify(x),uni=(x,y)=>{const m=new Map();x.concat(y).forEach(e=>{if(!m.has(key(e)))m.set(key(e),e)});return[...m.values()].sort((p,q)=>(+p.t||0)-(+q.t||0))};
+  return normDay({entries:uni(b.entries,a.entries),water:uni(b.water,a.water),weight:a.weight!=null?a.weight:b.weight,creatine:a.creatine||b.creatine||null})}
+const sameDay=(a,b)=>JSON.stringify(normDay(a))===JSON.stringify(normDay(b));
+function cloudApplySettings(data,first){
+  let next=mergeSettings(data);
+  if(first){const byId=(x,y)=>{const ids=new Set(x.map(i=>i.id));return x.concat(y.filter(i=>!ids.has(i.id)))};
+    next={...next,favs:byId(next.favs,state.settings.favs||[]),dishes:byId(next.dishes,state.settings.dishes||[])}}
+  const changed=JSON.stringify(next)!==JSON.stringify(mergeSettings(data));
+  state.settings=next;KB.applyLook(state.settings.look);return changed;
+}
+async function cloudSync(){
+  if(!cloud.on||cloud.busy)return;if(!navigator.onLine){cloud.err="offline";return}
+  cloud.busy=true;clearTimeout(cloud.timer);let changed=false;
+  try{
+    // 1. take over what other devices changed
+    const first=!cloud.since,r=await cloudApi("GET","/api/sync?since="+cloud.since);
+    (r.days||[]).forEach(x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x.date))return;const k="d-"+x.date,local=state.days[x.date];
+      if(first&&local){const m=mergeDay(local,x.data);state.days[x.date]=m;if(!sameDay(m,x.data))cloud.dirty[k]=Date.now();else delete cloud.dirty[k];changed=true}
+      else if(!cloud.dirty[k]){state.days[x.date]=normDay(x.data);changed=true}});
+    if(r.settings&&(first||!cloud.dirty.settings)){if(cloudApplySettings(r.settings.data,first))cloud.dirty.settings=Date.now();changed=true}
+    if(first){const have=new Set((r.days||[]).map(x=>x.date));Object.keys(state.days).forEach(d=>{const o=state.days[d];if(!have.has(d)&&(o.entries.length||o.water.length||o.weight!=null||o.creatine))cloud.dirty["d-"+d]=Date.now()});
+      if(!r.settings)cloud.dirty.settings=Date.now()}
+    cloud.since=r.now;
+    // 2. upload own changes, at most 300 days per request
+    let keys=Object.keys(cloud.dirty);
+    while(keys.length){
+      const part=keys.slice(0,300);keys=keys.slice(300);const stamp={};
+      const body={days:[]};part.forEach(k=>{stamp[k]=cloud.dirty[k];if(k==="settings")body.settings={data:JSON.parse(JSON.stringify(state.settings)),updated:cloud.dirty[k]};else if(k.startsWith("d-"))body.days.push({date:k.slice(2),data:dayBody(k.slice(2)),updated:cloud.dirty[k]})});
+      const res=await cloudApi("POST","/api/sync",body);
+      part.forEach(k=>{if(cloud.dirty[k]===stamp[k])delete cloud.dirty[k]});
+      (res.newer||[]).forEach(x=>{if(!cloud.dirty["d-"+x.date]){state.days[x.date]=normDay(x.data);changed=true}});
+      if(res.settings&&!cloud.dirty.settings){state.settings=mergeSettings(res.settings.data);KB.applyLook(state.settings.look);changed=true}
+    }
+    cloud.last=Date.now();cloud.err="";
+  }catch(e){
+    if(e&&e.status===401){cloud.busy=false;cloudSignedOut("Abgemeldet. Bitte melde dich unter Profil → Konto neu an.");return}
+    cloud.err=e&&e.status===0?"offline":"fehler";
+  }finally{cloud.busy=false;cloudKeep()}
+  if(changed){cacheWrite();renderAll(true)}
+  if(state.view==="me")renderCloudState();
+}
+function renderCloudState(){const el=$("cloudState");if(!el)return;
+  const t=cloud.last?new Date(cloud.last).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"";
+  const n=Object.keys(cloud.dirty).length;
+  el.textContent=cloud.busy?"Wird abgeglichen …":cloud.err==="offline"?(n?n+(n===1?" Änderung wartet":" Änderungen warten")+" auf Internet":"Offline"):cloud.err?"Abgleich fehlgeschlagen, wird wiederholt":(t?"Gesichert · zuletzt abgeglichen "+t:"Gesichert")}
+async function cloudStart(){
+  if(window.claude&&window.claude.use||!/^https?:$/.test(location.protocol))return;
+  const q=new URLSearchParams(location.search),k=q.get("konto");
+  if(k){history.replaceState(null,"",location.pathname);state.view="me"}
+  try{const r=await fetch("/api/status",{cache:"no-store"});cloud.avail=r.ok&&!!(await r.json()).account}catch(e){}
+  if(k==="abgebrochen")toast("Anmeldung abgebrochen");else if(k==="fehler")toast("Anmeldung hat nicht geklappt. Versuch es noch einmal.");
+  if(k==="1"||cloud.on){
+    try{const me=await cloudApi("GET","/api/me");const fresh=!cloud.on;cloud.user=me.user;cloud.on=true;if(fresh){cloud.since=0;cloud.dirty={}}cloudKeep();
+      if(k==="1")toast("Angemeldet als "+(me.user.email||me.user.name));await cloudSync()}
+    catch(e){if(e&&e.status===401)cloudSignedOut(cloud.on?"Abgemeldet. Bitte melde dich unter Profil → Konto neu an.":"")}
+  }
+  if(state.view==="me")renderMe();
+}
+// keep the devices in step: on return to the app, when back online and every two minutes while open
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cloud.on)cloudSync();else if(document.hidden&&cloud.on&&Object.keys(cloud.dirty).length)cloudSync()});
+addEventListener("online",()=>{if(cloud.on)cloudSync()});
+setInterval(()=>{if(cloud.on&&!document.hidden)cloudSync()},120000);
 
 // outside Claude the worker can do the estimate with the owner's API key (see src/worker.js)
 const CODE_KEY="macrolight-ai-code";
@@ -1489,11 +1579,24 @@ function renderWeight(){
 }
 
 // ---------- render: profile ----------
+const G_LOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.2 5.6c4.2-3.9 7.1-9.7 7.1-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+function accountHTML(){
+  if(window.claude&&window.claude.use||!cloud.avail&&!cloud.on)return"";
+  const h='<section class="p-sec"><span class="eyebrow" role="heading" aria-level="2">Konto</span>';
+  if(!cloud.on)return h+'<div class="group"><a class="g-btn" href="/api/auth/login">'+G_LOGO+'<span>Mit Google anmelden</span></a></div>'+
+    '<p class="p-note">Deine Einträge, Gerichte und Einstellungen werden dann in deinem Macrolight-Konto gesichert und auf allen Geräten abgeglichen, auf denen du dich anmeldest. Was schon auf diesem Gerät liegt, wird übernommen. Von Google bekommt Macrolight nur Name, E-Mail-Adresse und Profilbild.</p></section>';
+  const u=cloud.user||{},ini=((u.name||u.email||"?").trim()[0]||"?").toUpperCase();
+  return h+'<div class="group"><div class="acct"><span class="acct-av" aria-hidden="true">'+esc(ini)+'</span><span class="acct-tx"><b>'+esc(u.name||u.email||"Angemeldet")+'</b><small>'+esc(u.email||"")+'</small><small id="cloudState" role="status"></small></span></div>'+
+    '<button class="text-btn wide" id="cloudNow" style="border-top:1px solid var(--hair)">Jetzt abgleichen</button>'+
+    '<button class="text-btn wide" id="cloudOut" style="border-top:1px solid var(--hair)">Abmelden</button></div>'+
+    '<p class="p-note">Beim Abmelden bleiben deine Einträge auf diesem Gerät. <button class="link-btn" id="cloudDel">Alle Daten im Konto löschen</button></p></section>';
+}
 function renderMe(){
   const S=state.settings,L=S.look,showLook=!S.show||S.show.look!==false;if(showLook)KB.loadAllFonts();
   const isCustom=L.accent.charAt(0)==="#";
   const goalRow=(id,k,label,unit)=>'<div class="field-row"><label for="'+id+'">'+label+'</label><input id="'+id+'" data-goal="'+k+'" inputmode="numeric" value="'+S[k]+'"><span class="unit">'+unit+'</span></div>';
   $("meBody").innerHTML=
+  accountHTML()+
   '<section class="p-sec"><span class="eyebrow" role="heading" aria-level="2">Tagesziele</span><div class="group">'+
     goalRow("gGoal","goal","Kalorien","kcal")+goalRow("gWater","water","Trinken","ml")+goalRow("gP","p","Eiweiß","g")+goalRow("gC","c","Kohlenhydrate","g")+goalRow("gF","f","Fett","g")+
   '</div>'+
@@ -1532,7 +1635,8 @@ function renderMe(){
     [["hell","Hell","/icons/icon-192.png?v=2"],["dunkel","Dunkel","/icons/icon-192-dark.png?v=2"]].map(o=>'<button class="iconopt" data-appicon="'+o[0]+'" aria-pressed="'+(appIcon()===o[0])+'"><img src="'+o[2]+'" alt="" width="60" height="60">'+o[1]+'</button>').join("")+
     '</div></div>'+(standalone()?
       '<div class="group" style="margin-top:12px"><button class="text-btn wide" data-backup-out>1. Sicherung erstellen</button><a class="text-btn wide" style="border-top:1px solid var(--hair)" id="iconSafari" href="/?icon='+appIcon()+'" target="_blank" rel="noopener">2. In Safari öffnen</a></div>'+
-      '<p class="p-note">Das iPhone übernimmt ein neues Symbol nur beim Hinzufügen, und eine neu hinzugefügte Web-App startet ohne Einträge. Darum: Sicherung erstellen, Macrolight in Safari öffnen (das gewählte Symbol ist dort schon eingestellt), das alte Symbol vom Home-Bildschirm löschen und in Safari über Teilen → Zum Home-Bildschirm neu hinzufügen. In der neuen App dann unter Daten die Sicherung einspielen.</p>':
+      (cloud.on?'<p class="p-note">Das iPhone übernimmt ein neues Symbol nur beim Hinzufügen. Deine Einträge sind in deinem Konto gesichert: Macrolight in Safari öffnen, das alte Symbol löschen, über Teilen → Zum Home-Bildschirm neu hinzufügen und dort wieder mit Google anmelden.</p>':'')+
+      (cloud.on?'':'<p class="p-note">Das iPhone übernimmt ein neues Symbol nur beim Hinzufügen, und eine neu hinzugefügte Web-App startet ohne Einträge. Darum: Sicherung erstellen, Macrolight in Safari öffnen (das gewählte Symbol ist dort schon eingestellt), das alte Symbol vom Home-Bildschirm löschen und in Safari über Teilen → Zum Home-Bildschirm neu hinzufügen. In der neuen App dann unter Daten die Sicherung einspielen.</p>'):
       '<p class="p-note">Wähle das Symbol und füge Macrolight dann über Teilen → Zum Home-Bildschirm hinzu. Ersetzt du ein vorhandenes Symbol: vorher in der App unter Daten eine Sicherung erstellen, denn die neu hinzugefügte App startet ohne Einträge.</p>')+'</section>')+
 
   '<section class="p-sec"><span class="eyebrow" role="heading" aria-level="2">Heute</span><div class="group">'+
@@ -1558,6 +1662,7 @@ function renderMe(){
     const f=Math.round(kcal*0.3/9),p=Math.min(Math.round(w*2),Math.max(0,Math.floor((kcal-f*9)/4))),c=Math.max(0,Math.round((kcal-p*4-f*9)/4)),water=Math.round(w*35/50)*50;rec={goal:kcal,p,c,f,water};
     $("cRes").innerHTML=nf.format(kcal)+'<span class="unit">kcal</span>';$("cWat").textContent="E "+p+" g · K "+c+" g · F "+f+" g · "+nf1.format(water/1000)+" l"};
   ["cSex","cAge","cH","cW","cAct","cGoal"].forEach(id=>$(id).addEventListener("input",calc));calc();
+  renderCloudState();
   $("cApply").onclick=()=>{if(!rec)return;Object.assign(state.settings,rec);saveSettings();renderToday();renderMe();toast("Ziele übernommen")};
 }
 function setLook(patch){state.settings.look={...state.settings.look,...patch};KB.applyLook(state.settings.look);saveSettings();requestAnimationFrame(placeThumb);renderToday();if(state.view==="history")renderHistory()}
@@ -2171,6 +2276,10 @@ $("meBody").addEventListener("click",e=>{
   if(t.closest("#resetLook")){setLook({...KB.DEF_LOOK});renderMe();toast("Darstellung zurückgesetzt");return}
   if(t.closest("#exportCsv"))exportCsv();
   if(t.closest("#backupOut,[data-backup-out]")){backupOut();return}
+  if(t.closest("#cloudNow")){cloudSync().then(()=>toast(cloud.err?"Abgleich gerade nicht möglich":"Abgeglichen"));renderCloudState();return}
+  if(t.closest("#cloudOut")){(async()=>{await cloudSync();try{await cloudApi("POST","/api/logout")}catch(e){}cloudSignedOut("Abgemeldet. Deine Einträge bleiben auf diesem Gerät.")})();return}
+  if(t.closest("#cloudDel")){if(!confirm("Alle Einträge, Gerichte und Einstellungen in deinem Macrolight-Konto endgültig löschen? Auf diesem Gerät bleibt alles erhalten."))return;
+    (async()=>{try{await cloudApi("POST","/api/account/delete");cloudSignedOut("Die Daten in deinem Konto sind gelöscht. Auf diesem Gerät ist alles noch da.")}catch(e){toast("Löschen gerade nicht möglich. Versuch es mit Internet erneut.")}})();return}
   if(t.closest("#aiCodeDel")){try{localStorage.removeItem(CODE_KEY)}catch(e){}renderMe();toast("Zugangscode entfernt");return}
   if(t.closest("#backupIn")){const i=document.createElement("input");i.type="file";i.accept="application/json,.json";i.onchange=()=>{if(i.files&&i.files[0])backupIn(i.files[0])};i.click();return}
 });
@@ -2303,7 +2412,7 @@ document.addEventListener("visibilitychange",()=>{if(sheet.view!=="scan"||$("ove
 
 // a hairline under the top bar once the page has scrolled under it
 {const sc=$("scroller"),edge=()=>{const on=sc.scrollTop>4?"1":"0";if(sc.dataset.top!==on){sc.dataset.top=on;$("topbar").classList.toggle("scrolled",on==="1")}};sc.addEventListener("scroll",edge,{passive:true});edge()}
-cacheRead();KB.applyLook(state.settings.look);applyXmas();renderToday();setTimeout(creatineReminder,1200);requestAnimationFrame(placeThumb);showView(state.view);connect();
+cacheRead();KB.applyLook(state.settings.look);applyXmas();renderToday();setTimeout(creatineReminder,1200);requestAnimationFrame(placeThumb);showView(state.view);connect();cloudStart();
 })();
 </script>
 <script>

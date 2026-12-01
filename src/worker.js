@@ -7,6 +7,7 @@
 // Needs two secrets on the worker: ANTHROPIC_API_KEY and ACCESS_CODE (the code the app sends).
 // Two rate limiters (wrangler.jsonc) cap wrong codes per IP and estimates per code; both are optional.
 import Anthropic from "@anthropic-ai/sdk";
+import { account, accountReady } from "./account.js";
 
 const MODEL = "claude-haiku-5-5";
 const MAX_IMAGE_BASE64 = 6_990_000;   // the API takes images up to 5 MB, which is about this much base64
@@ -183,9 +184,10 @@ function reminderIcs(request, url) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
-    if (path === "/api/status") return new Response(JSON.stringify({ enabled: !!(env.ANTHROPIC_API_KEY && env.ACCESS_CODE) }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "private, max-age=60" } });
+    if (path === "/api/status") return new Response(JSON.stringify({ enabled: !!(env.ANTHROPIC_API_KEY && env.ACCESS_CODE), account: accountReady(env) }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "private, max-age=60" } });
     if (path === "/api/estimate") return estimate(request, env);
     if (path === "/api/reminder.ics") return reminderIcs(request, new URL(request.url));
+    if (/^\/api\/(auth\/|me$|sync$|logout$|account\/)/.test(path)) return account(request, env, new URL(request.url), allowed);
     if (path.startsWith("/api/")) return json({ error: "not_found" }, 404);
     return env.ASSETS.fetch(request);
   },

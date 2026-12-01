@@ -46,6 +46,18 @@ Auf der eigenen Domain speichert die App alles im Browser (`localStorage`), also
 
 Auf dem iPhone hat eine App auf dem Home-Bildschirm einen eigenen Speicher, getrennt von Safari. Wer sie löscht und neu hinzufügt (zum Beispiel für das dunkle Symbol), startet ohne Einträge und spielt danach die Sicherung ein.
 
+## Konto mit Google
+
+Auf der Website kann man sich unter Profil → Konto mit Google anmelden. Dann liegen Tage, Gerichte und Einstellungen zusätzlich in der D1-Datenbank `macrolight` und werden zwischen allen angemeldeten Geräten abgeglichen. Jeder geänderte Tag geht kurz nach der Änderung hoch, bei Konflikten gewinnt die neuere Änderung des Tages. Beim ersten Anmelden werden die Einträge des Geräts mit dem Konto zusammengeführt. Offline gemachte Änderungen gehen hoch, sobald wieder Internet da ist.
+
+Einrichten:
+
+1. In der Google Cloud Console unter APIs & Dienste → Anmeldedaten eine OAuth-Client-ID vom Typ **Webanwendung** anlegen (vorher den OAuth-Zustimmungsbildschirm einrichten, Bereiche nur `openid`, `email`, `profile`).
+2. Autorisierte Weiterleitungs-URI: `https://macrolight.fabianslops.workers.dev/api/auth/callback`
+3. Im Cloudflare-Dashboard unter Workers & Pages → macrolight → Settings → Variables and Secrets zwei **Secrets** anlegen: `GOOGLE_CLIENT_ID` und `GOOGLE_CLIENT_SECRET`.
+
+Ohne diese beiden Secrets bleibt der Konto-Bereich ausgeblendet. Die Anmeldung läuft als Umleitung (Authorization Code mit PKCE), damit sie auch in der Home-Bildschirm-App auf dem iPhone funktioniert; die App lädt dafür kein Google-Skript. Die Sitzung ist ein zufälliger Token in einem HttpOnly-Cookie, gespeichert wird nur sein Hash. Tabellen: `migrations/0001_init.sql`.
+
 ## KI-Scanner (Foto und Text)
 
 In der Claude-Version schätzt Claude direkt. In der Web-Version übernimmt das der Worker unter `/api/estimate` mit Claude Haiku 5.5 und deinem eigenen Anthropic-API-Schlüssel (etwa 0,05 Cent pro Scan). Einrichten im Cloudflare-Dashboard unter Workers & Pages → macrolight → Settings → Variables and Secrets, beide als Typ **Secret**:
@@ -77,6 +89,8 @@ public/
   fonts/                 die wählbaren Schriften (lateinischer Teil, SIL OFL), selbst ausgeliefert statt von Google
   _headers               Sicherheits-Header für alle Seiten
 src/worker.js            /api/status, /api/estimate und /api/reminder.ics, sonst die Dateien aus public/
+src/account.js           Google-Anmeldung und Abgleich (/api/auth/*, /api/me, /api/sync, /api/logout, /api/account/delete)
+migrations/              Tabellen der D1-Datenbank
 wrangler.jsonc           Cloudflare-Konfiguration
 ```
 

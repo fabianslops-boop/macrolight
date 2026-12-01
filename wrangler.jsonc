@@ -15,5 +15,9 @@
     { "name": "CODE_FAIL_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
     { "name": "ESTIMATE_LIMIT", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
   ],
+  // diary storage for signed-in users (Google account); tables in migrations/0001_init.sql
+  "d1_databases": [
+    { "binding": "DB", "database_name": "macrolight", "database_id": "afbf417a-d2c1-47e6-8da0-8fdb4b1c0f33", "migrations_dir": "migrations" }
+  ],
   "observability": { "enabled": true }
 }
