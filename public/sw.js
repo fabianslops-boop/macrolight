@@ -1,6 +1,6 @@
 // Offline support: pages come from the network first (falling back to the cache after 3 s),
 // files of the app itself from the cache first.
-const CACHE = "macrolight-v49";
+const CACHE = "macrolight-v50";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png?v=2", "/icons/icon-192-dark.png?v=2"];
 
 self.addEventListener("install", e => {

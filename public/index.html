@@ -1961,13 +1961,13 @@ function drawSheet(){
         h+=segHTML([["teller","Mahlzeit"],["etikett","Nährwerttabelle","Tabelle"]],sheet.scanMode,"data-scanmode","small")+
           '<div class="photo'+(sheet.photoUrl?"":" empty")+(sheet.estBusy&&sheet.photo?" busy":"")+'"'+(sheet.photoUrl?'':' data-pick="camIn" role="button" tabindex="0"')+'>'+(sheet.photoUrl?'<img src="'+sheet.photoUrl+'" alt="Dein Foto">'+(sheet.estBusy?'':'<button class="photo-x" id="photoDel" aria-label="Foto entfernen">'+svgI("x")+'</button>'):
             '<div class="photo-empty">'+svgI("cam")+'<div><b>'+(label?"Nährwerttabelle fotografieren":"Teller fotografieren")+'</b><span>'+(label?"Gerade von vorne, die Zahlen gut lesbar.":"Von schräg oben, der ganze Teller im Bild.")+'</span></div></div>')+'</div>'+
-          '<div class="duo"><button class="primary" data-pick="camIn"'+(sheet.estBusy?" disabled":"")+'>'+svgI("cam")+'Kamera</button><button class="secondary" data-pick="galIn"'+(sheet.estBusy?" disabled":"")+'>'+svgI("gal")+'Galerie</button></div>'+
+          '<div class="duo"><button class="'+(sheet.photo?"secondary":"primary")+'" data-pick="camIn"'+(sheet.estBusy?" disabled":"")+'>'+svgI("cam")+'Kamera</button><button class="secondary" data-pick="galIn"'+(sheet.estBusy?" disabled":"")+'>'+svgI("gal")+'Galerie</button></div>'+
           '<p class="note">Foto und Text werden nur für diese Schätzung verwendet und nicht gespeichert.</p>';
       }
       // without a photo the text alone is enough: the field asks what you ate; with a photo it is a note to it
-      const note=cam&&!!sheet.photo,textMain=!cam||(!sheet.photo&&!!sheet.estText.trim());
-      h+='<div>'+(cam&&!sheet.photo?'<div class="list-label">Oder beschreiben</div>':'')+'<div class="inputs"><div class="inp area"><textarea id="aiText" aria-label="'+(note?"Notiz zum Foto":"Was hast du gegessen?")+'" placeholder="'+(note?"Notiz zum Foto, z. B. nur die Hälfte gegessen":"Was hast du gegessen? z. B. 2 Brötchen mit Butter und Gouda, ein Cappuccino")+'">'+esc(sheet.estText)+'</textarea></div></div></div>'+
-        '<button class="'+(textMain?"primary":"secondary")+'" id="aiGo"'+(sheet.estBusy?" disabled":"")+'>'+(sheet.estBusy?"Macrolight schätzt …":(sheet.photo?"Erneut schätzen":"Schätzen"))+'</button>';
+      const note=cam&&!!sheet.photo,textMain=!cam||!!sheet.photo||!!sheet.estText.trim();
+      h+='<div>'+(cam&&!sheet.photo?'<div class="list-label">Oder beschreiben</div>':cam&&sheet.photo&&!(sheet.est&&sheet.est.length)?'<div class="list-label">Noch etwas ergänzen? (optional)</div>':'')+'<div class="inputs"><div class="inp area"><textarea id="aiText" aria-label="'+(note?"Notiz zum Foto":"Was hast du gegessen?")+'" placeholder="'+(note?"Was man nicht sieht, z. B. mit Sahnesoße, 300 g, nur die Hälfte gegessen":"Was hast du gegessen? z. B. 2 Brötchen mit Butter und Gouda, ein Cappuccino")+'">'+esc(sheet.estText)+'</textarea></div></div></div>'+
+        '<button class="'+(textMain?"primary":"secondary")+'" id="aiGo"'+(sheet.estBusy?" disabled":"")+'>'+(sheet.estBusy?"Macrolight schätzt …":(sheet.est&&sheet.est.length?"Erneut schätzen":"Schätzen"))+'</button>';
       if(sheet.estErr)h+='<p class="err" id="estErr">'+esc(sheet.estErr)+'</p>';
       if(sheet.hint&&sheet.est&&sheet.est.length)h+='<p class="hint">'+esc(sheet.hint)+'</p>';
       if(sheet.est&&sheet.est.length){
@@ -2149,9 +2149,9 @@ async function runEstimate(){
 function onPicked(input){
   const file=input.files&&input.files[0];input.value="";if(!file)return;
   if(imageCaps&&imageCaps.maxInputBytes&&file.size>imageCaps.maxInputBytes){toast("Das Foto ist zu groß.");return}
-  setPhoto(file);
+  setPhoto(file);sheet.est=null;sheet.hint="";sheet.estErr="";
+  // the photo is not sent yet: first you can add what the picture doesn't show, then tap "Schätzen"
   if($("overlay").hidden||sheet.view!=="add"||sheet.tab!=="ai"){openSheet("add",{tab:"ai",meal:sheet.meal||defaultMeal(),editId:null})}else drawSheet();
-  runEstimate();
 }
 
 // ---------- events ----------
